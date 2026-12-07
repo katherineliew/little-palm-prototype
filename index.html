@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Palm lead generation</title>
+<meta name="claude:search" content="A clickable prototype of a redesigned home-energy lead generation flow for Little Palm, a fictional concept brand. Visitors pick services or take a short quiz, see a rough estimate with upfront and monthly costs, refine it with editable home details, then choose a next step. A design-notes panel explains each screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Tokens (from design-system/index.html v0.1) ===== */
+:root{
+  --paper:#FAF8F2;--surface:#FFFFFF;--sunken:#F2EFE5;--line:#E2DED1;--line-strong:#8C8F84;
+  --ink:#16241B;--ink-2:#4A5549;--ink-3:#6B7268;
+  --forest:#1F4A36;--forest-hover:#173A2A;--forest-soft:#E6EFE8;
+  --lime:#E3F2B8;--lime-strong:#C9E38A;--ember:#C8432B;--ember-soft:#FBE4DC;
+  --clay:#7A4A30;--clay-soft:#F3E8DF;--violet:#5A3EC0;--violet-soft:#ECE8FA;
+  --success:#2E6B45;--success-soft:#E3F0E7;--warning:#8A5A00;--warning-soft:#FBF0D9;--error:#B42318;--error-soft:#FDE8E6;
+  --font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --font-body:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --fs-12:.75rem;--fs-14:.875rem;--fs-16:1rem;--fs-18:1.125rem;--fs-22:1.375rem;--fs-28:1.75rem;--fs-36:2.25rem;--fs-48:3rem;
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:64px;
+  --r-sm:8px;--r-md:12px;--r-lg:20px;--r-pill:999px;
+  --shadow-1:0 1px 2px rgba(22,36,27,.06),0 1px 1px rgba(22,36,27,.04);
+  --shadow-2:0 6px 20px -6px rgba(22,36,27,.18),0 2px 4px rgba(22,36,27,.05);
+  --focus:0 0 0 3px var(--paper),0 0 0 5px var(--violet);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:var(--fs-16);line-height:1.5;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+h1,h2,h3,h4{font-family:var(--font-display);margin:0;letter-spacing:-.01em;line-height:1.15}
+p{margin:0}
+a{color:var(--violet);text-underline-offset:3px}
+button{font:inherit}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:none;box-shadow:var(--focus)}
+.eyebrow{font-size:var(--fs-12);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.hint{font-size:var(--fs-14);color:var(--ink-3)}
+.note{font-size:var(--fs-14);color:var(--ink-2)}
+
+/* ===== Components (from the design system) ===== */
+.btn{--bg:var(--forest);--fg:#fff;--bd:var(--forest);display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;font:600 var(--fs-16)/1 var(--font-body);color:var(--fg);background:var(--bg);border:1.5px solid var(--bd);border-radius:var(--r-md);cursor:pointer;text-decoration:none;transition:background .15s var(--ease),transform .1s var(--ease)}
+.btn:hover{--bg:var(--forest-hover);--bd:var(--forest-hover)}
+.btn:active{transform:translateY(1px)}
+.btn .ar{transition:transform .15s var(--ease)}
+.btn:hover .ar{transform:translateX(3px)}
+.btn-secondary{--bg:var(--surface);--fg:var(--ink);--bd:var(--line-strong)}
+.btn-secondary:hover{--bg:var(--sunken);--bd:var(--ink)}
+.btn-tertiary{--bg:transparent;--fg:var(--forest);--bd:transparent;padding:0 10px;text-decoration:underline;text-underline-offset:4px}
+.btn-tertiary:hover{--bg:var(--forest-soft);--bd:transparent}
+.btn-back{--bg:transparent;--fg:var(--ink-2);--bd:transparent;padding:0 12px}
+.btn-back:hover{--bg:var(--sunken);--bd:transparent;--fg:var(--ink)}
+.btn[disabled]{--bg:var(--sunken);--fg:var(--ink-3);--bd:var(--line);cursor:not-allowed}
+.btn[disabled]:hover .ar{transform:none}
+.btn-block{width:100%}
+.btn-sm{min-height:36px;padding:0 14px;font-size:var(--fs-14)}
+.action-bar{display:flex;justify-content:space-between;align-items:center;gap:var(--s-3);margin-top:var(--s-2)}
+.action-bar .btn:only-child{margin-left:auto}
+
+.field{display:grid;gap:6px}
+.label{font-size:var(--fs-14);font-weight:600;color:var(--ink)}
+.control{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;background:var(--surface);border:1.5px solid var(--line-strong);border-radius:var(--r-md);transition:border-color .15s}
+.control:focus-within{border-color:var(--violet);box-shadow:0 0 0 3px var(--violet-soft)}
+.control input{flex:1;border:0;outline:0;background:transparent;font:500 var(--fs-18)/1.2 var(--font-body);color:var(--ink);min-width:0}
+.control input::placeholder{color:var(--ink-3);font-weight:400}
+.control svg{flex:none;color:var(--ink-3)}
+.field.is-ok .msg{color:var(--success)}
+.field.is-error .control{border-color:var(--error)}
+.field.is-error .msg{color:var(--error)}
+.msg{display:flex;gap:6px;align-items:flex-start;font-size:var(--fs-14)}
+.msg svg{flex:none;margin-top:2px}
+.why{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-14);color:var(--ink-2);background:var(--sunken);border-radius:var(--r-sm);padding:10px 12px}
+.why svg{flex:none;margin-top:2px;color:var(--forest)}
+.linkbtn{background:none;border:0;padding:0;color:var(--violet);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:var(--fs-14)}
+
+.fact{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4);background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-md);transition:border-color .15s,background .15s}
+.fact .k{font-size:var(--fs-12);color:var(--ink-3);font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+.fact .v{font-weight:600}
+.fact .src{font-size:var(--fs-12);color:var(--ink-3)}
+.fact .grow{flex:1;display:grid;gap:1px;min-width:0}
+.fact select{font:500 var(--fs-16) var(--font-body);color:var(--ink);border:1.5px solid var(--line-strong);border-radius:var(--r-sm);padding:6px 8px;background:var(--surface);max-width:100%}
+.fact.editing{border-color:var(--violet)}
+.fact.confirmed{border-color:var(--success);background:var(--success-soft)}
+.fact.missing{border-color:var(--warning);border-style:dashed;background:var(--warning-soft)}
+.fact.missing .src{color:var(--warning)}
+.facts{display:grid;gap:var(--s-2)}
+
+.slider{display:grid;gap:var(--s-2)}
+.slider .readout{font:800 var(--fs-48)/1 var(--font-display);letter-spacing:-.02em}
+.slider input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--forest) var(--p,30%),var(--line) var(--p,30%));outline:0;margin:10px 0}
+.slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--surface);border:2px solid var(--forest);box-shadow:var(--shadow-1);cursor:grab}
+.slider input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--surface);border:2px solid var(--forest);cursor:grab}
+.slider input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:var(--focus)}
+.slider .ends{display:flex;justify-content:space-between}
+
+.choices{display:grid;gap:var(--s-3);border:0;padding:0;margin:0}
+.choices.grid2{grid-template-columns:1fr 1fr}
+.choices legend{padding:0;margin-bottom:var(--s-3)}
+.choice{position:relative;display:flex;gap:var(--s-3);align-items:flex-start;padding:var(--s-4);background:var(--surface);border:1.5px solid var(--line-strong);border-radius:var(--r-md);cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.choice:hover{border-color:var(--ink)}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice .ic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--clay-soft);color:var(--clay)}
+.choice .txt{flex:1;display:grid;gap:2px}
+.choice .t{font-weight:600}
+.choice .d{font-size:var(--fs-14);color:var(--ink-2)}
+.choice .why-r{font-size:var(--fs-14);color:var(--forest);display:flex;gap:6px;margin-top:4px}
+.choice .why-r svg{flex:none;margin-top:3px}
+.choice .mark{flex:none;width:22px;height:22px;border:1.5px solid var(--line-strong);background:var(--surface);display:grid;place-items:center;margin-top:2px;transition:all .15s}
+.choice[data-type=checkbox] .mark{border-radius:6px}
+.choice[data-type=radio] .mark{border-radius:50%}
+.choice .mark svg{opacity:0;transition:opacity .1s;color:#fff}
+.choice:has(input:checked){border-color:var(--forest);background:var(--forest-soft);box-shadow:inset 0 0 0 1px var(--forest)}
+.choice:has(input:checked) .mark{background:var(--forest);border-color:var(--forest)}
+.choice:has(input:checked) .mark svg{opacity:1}
+.choice[data-type=radio]:has(input:checked) .mark{background:var(--surface);box-shadow:inset 0 0 0 5px var(--forest)}
+.choice:has(input:focus-visible){box-shadow:var(--focus)}
+.choice.compact{padding:var(--s-3) var(--s-4);align-items:center}
+.choice.compact .mark{margin-top:0}
+
+.stages{display:grid;gap:var(--s-2)}
+.stages ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stages li{display:grid;gap:8px}
+.stages .track{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.stages .fill{height:100%;background:var(--forest);width:0;transition:width .4s var(--ease)}
+.stages .lab{display:flex;align-items:center;gap:6px;font-size:var(--fs-14);color:var(--ink-3);font-weight:500}
+.stages li.done .lab,.stages li.current .lab{color:var(--ink)}
+.stages li.current .lab{font-weight:700}
+.stages .dot{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line-strong);display:grid;place-items:center;font-size:10px;font-weight:700;background:var(--surface)}
+.stages li.done .dot{background:var(--forest);border-color:var(--forest);color:#fff}
+.stages li.current .dot{border-color:var(--forest);color:var(--forest)}
+.stages .where{font-size:var(--fs-14);color:var(--ink-2)}
+
+.banner{display:flex;gap:var(--s-3);align-items:flex-start;padding:var(--s-3) var(--s-4);border-radius:var(--r-md);font-size:var(--fs-14)}
+.banner svg{flex:none;margin-top:1px}
+.banner b{font-weight:600}
+.banner.info{background:var(--violet-soft);color:#2D1F66}
+.banner.info svg{color:var(--violet)}
+.banner.trust{background:var(--forest-soft);color:var(--ink)}
+.banner.trust svg{color:var(--forest)}
+.banner.warn{background:var(--warning-soft);color:#4A3100}
+.banner.warn svg{color:var(--warning)}
+.banner.ok{background:var(--success-soft);color:var(--ink)}
+.banner.ok svg{color:var(--success)}
+
+.estimate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-2);overflow:hidden}
+.estimate .top{padding:var(--s-5);background:var(--lime);display:grid;gap:var(--s-2)}
+.estimate .tag{display:inline-flex;align-items:center;gap:6px;width:max-content;font-size:var(--fs-12);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--forest);background:rgba(255,255,255,.6);border-radius:var(--r-pill);padding:3px 10px}
+.estimate .big{font:800 clamp(2rem,6vw,2.6rem)/1.05 var(--font-display);letter-spacing:-.02em}
+.estimate .big .n,.estimate .big small{white-space:nowrap}
+.estimate .big small{font:600 var(--fs-18) var(--font-body);letter-spacing:0;color:var(--ink-2)}
+.estimate .ctx{font-size:var(--fs-14);color:var(--ink-2)}
+.estimate .for{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-12);font-weight:600;padding:4px 10px;border-radius:var(--r-pill);background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.estimate .body{padding:var(--s-5);display:grid;gap:var(--s-4)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--sunken);border-radius:var(--r-md);padding:4px;gap:4px}
+.seg button{font:600 var(--fs-14) var(--font-body);border:0;background:transparent;color:var(--ink-2);padding:10px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-1)}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-3)}
+.fig{display:grid;gap:2px;align-content:start}
+.fig .k{font-size:var(--fs-12);color:var(--ink-3);font-weight:600}
+.fig .v{font:700 var(--fs-18)/1.2 var(--font-display);white-space:nowrap}
+.fig .s{font-size:var(--fs-12);color:var(--ink-3)}
+.fig.pos .v{color:var(--success)}
+.fig.neg .v{color:var(--warning)}
+details.how{border-top:1px solid var(--line);padding-top:var(--s-3)}
+details.how summary{cursor:pointer;font-weight:600;font-size:var(--fs-14);color:var(--forest);list-style:none;display:flex;align-items:center;gap:6px}
+details.how summary::-webkit-details-marker{display:none}
+details.how summary .chev{transition:transform .2s var(--ease)}
+details.how[open] summary .chev{transform:rotate(90deg)}
+details.how ul{margin:var(--s-3) 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:var(--fs-14);color:var(--ink-2)}
+details.how li{display:flex;justify-content:space-between;gap:var(--s-3);border-bottom:1px dashed var(--line);padding-bottom:6px}
+details.how li b{color:var(--ink);font-weight:600;text-align:right}
+details.how li small{display:block;color:var(--ink-3);font-size:var(--fs-12)}
+details.how + details.how{border-top:0;padding-top:0}
+.precision{display:grid;gap:6px}
+.precision .bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.precision .bar i{display:block;height:100%;background:var(--ember);transition:width .5s var(--ease)}
+.precision .t{display:flex;justify-content:space-between;font-size:var(--fs-12);color:var(--ink-3)}
+
+.next{display:grid;gap:var(--s-3)}
+.next-primary{border:1.5px solid var(--forest);background:var(--surface);border-radius:var(--r-lg);padding:var(--s-5);display:grid;gap:var(--s-3)}
+.next-primary h4{font-size:var(--fs-22)}
+.badge{width:max-content;font-size:var(--fs-12);font-weight:600;color:var(--forest);background:var(--forest-soft);border-radius:var(--r-pill);padding:3px 10px}
+.expect{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:var(--fs-14);color:var(--ink-2)}
+.expect li{display:flex;gap:10px;align-items:flex-start}
+.expect li svg{flex:none;margin-top:2px;color:var(--forest)}
+.next-alt{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-4);border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);text-decoration:none;color:inherit;transition:border-color .15s;cursor:pointer;text-align:left;width:100%}
+.next-alt:hover{border-color:var(--ink)}
+.next-alt .ic{flex:none;width:36px;height:36px;border-radius:10px;background:var(--sunken);display:grid;place-items:center;color:var(--ink-2)}
+.next-alt .txt{flex:1;display:grid}
+.next-alt .t{font-weight:600}
+.next-alt .d{font-size:var(--fs-14);color:var(--ink-3)}
+.wordmark{font:800 var(--fs-22) var(--font-display);letter-spacing:-.02em;color:var(--ink)}
+
+/* ===== Prototype frame ===== */
+.pbar{flex:none;display:flex;align-items:center;gap:var(--s-4);padding:10px 20px;background:var(--ink);color:#E8EDE6;font-size:var(--fs-14)}
+.pbar b{font-weight:600;color:#fff}
+.pbar .sp{flex:1}
+.pbar .ph{color:#AEB8AC}
+.pbtn{background:transparent;border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:var(--fs-14);text-decoration:none}
+.pbtn:hover{background:rgba(255,255,255,.1)}
+.pbtn[aria-pressed=true]{background:#fff;color:var(--ink)}
+.wrap{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+.wrap.nonotes{grid-template-columns:1fr}
+.wrap.nonotes aside{display:none}
+.app{overflow:auto;min-height:0}
+.app-inner{max-width:520px;margin:0 auto;padding:0 24px 48px}
+.app-head{display:flex;justify-content:space-between;align-items:center;padding:20px 0 16px}
+.screen{display:grid;gap:var(--s-5);animation:in .28s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2.q{font-size:var(--fs-28);font-weight:700}
+.lede{font-size:var(--fs-18);color:var(--ink-2)}
+.sub-q{color:var(--ink-2);margin-top:-12px}
+.stack{display:grid;gap:var(--s-3)}
+.or{display:flex;align-items:center;gap:var(--s-3);color:var(--ink-3);font-size:var(--fs-14)}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.guide-card{display:flex;gap:var(--s-3);align-items:center;padding:var(--s-4);border:1.5px dashed var(--line-strong);border-radius:var(--r-md);background:transparent;cursor:pointer;text-align:left;width:100%;color:inherit}
+.guide-card:hover{border-color:var(--forest);background:var(--forest-soft)}
+.guide-card .ic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--violet-soft);color:var(--violet)}
+.foot{margin-top:var(--s-7);text-align:center}
+.hero-h{font:800 clamp(2.4rem,7vw,3.4rem)/1.02 var(--font-display);letter-spacing:-.025em}
+.props{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-3)}
+.prop{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s-3);font-size:var(--fs-14);color:var(--ink-2);display:grid;gap:6px}
+.prop svg{color:var(--forest)}
+.prop b{color:var(--ink);display:block}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s-5);display:grid;gap:var(--s-4)}
+.loader{display:grid;gap:var(--s-3);padding:var(--s-5);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+.loader .row{display:flex;gap:var(--s-3);align-items:center;color:var(--ink-3);transition:color .2s}
+.loader .row .c{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line-strong);display:grid;place-items:center;flex:none}
+.loader .row.on{color:var(--ink)}
+.loader .row.on .c{background:var(--forest);border-color:var(--forest);color:#fff}
+.drop{border:1.5px dashed var(--line-strong);border-radius:var(--r-lg);padding:var(--s-6) var(--s-5);text-align:center;display:grid;gap:var(--s-2);justify-items:center;background:var(--surface);cursor:pointer;width:100%;color:inherit}
+.drop:hover{border-color:var(--forest);background:var(--forest-soft)}
+.drop .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--clay-soft);color:var(--clay)}
+.live{display:flex;justify-content:space-between;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4);background:var(--lime);border-radius:var(--r-md);font-size:var(--fs-14)}
+.live b{font:700 var(--fs-18) var(--font-display)}
+.live.pulse{animation:pulse .6s var(--ease)}
+@keyframes pulse{50%{background:var(--lime-strong)}}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-2)}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2)}
+.chipbtn{border:1.5px solid var(--line-strong);background:var(--surface);border-radius:var(--r-md);padding:10px 6px;cursor:pointer;font:600 var(--fs-14) var(--font-body);color:var(--ink);display:grid;gap:2px;text-align:center}
+.chipbtn small{font-weight:500;color:var(--ink-3);font-size:var(--fs-12)}
+.chipbtn:hover{border-color:var(--ink)}
+.chipbtn[aria-pressed=true]{border-color:var(--forest);background:var(--forest-soft);box-shadow:inset 0 0 0 1px var(--forest)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-14);color:var(--ink-2);cursor:pointer}
+.check input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--forest);flex:none}
+.success-hero{display:grid;gap:var(--s-3);justify-items:start}
+.success-hero .tick{width:56px;height:56px;border-radius:50%;background:var(--forest);color:#fff;display:grid;place-items:center}
+.benefits{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-3)}
+.benefits li{display:flex;gap:var(--s-3);align-items:flex-start}
+.benefits .ic{flex:none;width:36px;height:36px;border-radius:10px;background:var(--clay-soft);color:var(--clay);display:grid;place-items:center}
+.benefits b{display:block}
+.benefits span{font-size:var(--fs-14);color:var(--ink-2)}
+.roof{background:var(--sunken);border-radius:var(--r-md);padding:var(--s-3);display:grid;gap:6px}
+.steps-how{counter-reset:h;list-style:none;margin:0;padding:0;display:grid;gap:var(--s-3)}
+.steps-how li{counter-increment:h;display:flex;gap:var(--s-3)}
+.steps-how li:before{content:counter(h);flex:none;width:28px;height:28px;border-radius:50%;background:var(--forest-soft);color:var(--forest);font-weight:700;display:grid;place-items:center;font-size:var(--fs-14)}
+.steps-how b{display:block}
+.steps-how span{font-size:var(--fs-14);color:var(--ink-2)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--r-md);font-size:var(--fs-14);opacity:0;pointer-events:none;transition:all .25s var(--ease);z-index:20;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== Presenter notes ===== */
+aside{background:var(--surface);border-left:1px solid var(--line);padding:var(--s-5);overflow:auto;font-size:var(--fs-14);color:var(--ink-2);display:grid;gap:var(--s-5);align-content:start}
+aside h2{font-size:var(--fs-22);color:var(--ink);margin-top:4px}
+aside h3{font:600 var(--fs-12) var(--font-body);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-bottom:var(--s-2)}
+aside .dec{color:var(--ink);line-height:1.55}
+.fx{display:flex;flex-wrap:wrap;gap:6px}
+.fx span{background:var(--ember-soft);color:#7A2716;border-radius:var(--r-pill);padding:3px 10px;font-size:var(--fs-12);font-weight:600}
+.caps{display:flex;flex-wrap:wrap;gap:6px}
+.caps span{background:var(--sunken);border-radius:6px;padding:2px 8px;font-size:var(--fs-12);color:var(--ink)}
+.none{color:var(--ink-3);font-style:italic}
+.scen{display:grid;gap:6px}
+.scen button{text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:var(--r-sm);padding:8px 10px;cursor:pointer;color:var(--ink);display:grid;gap:1px}
+.scen button:hover{border-color:var(--ink)}
+.scen button small{color:var(--ink-3);font-size:var(--fs-12)}
+.ladder{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ladder li{display:grid;grid-template-columns:46px 1fr;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px dashed var(--line)}
+.ladder code{font:600 11px ui-monospace,Consolas,monospace;color:var(--ink-3)}
+.ladder b{color:var(--ink);font-weight:600}
+.ladder .g{display:block;font-size:var(--fs-12);color:var(--forest)}
+.map{display:grid;gap:var(--s-3)}
+.map .grp{display:grid;gap:3px}
+.map .gl{font-size:var(--fs-12);font-weight:600;color:var(--ink)}
+.map button{text-align:left;border:0;background:transparent;padding:3px 6px;border-radius:6px;cursor:pointer;color:var(--ink-2);font-size:var(--fs-14);display:flex;gap:8px}
+.map button code{font:600 11px ui-monospace,Consolas,monospace;color:var(--ink-3);width:30px;flex:none;padding-top:3px}
+.map button:hover{background:var(--sunken);color:var(--ink)}
+.map button.cur{background:var(--forest-soft);color:var(--forest);font-weight:600}
+.map button.visited code{color:var(--forest)}
+
+@media (max-width:960px){
+  html,body{height:auto}
+  .wrap{display:block}
+  .app{overflow:visible}
+  aside{border-left:0;border-top:1px solid var(--line)}
+  .pbar .ph{display:none}
+}
+@media (max-width:520px){
+  .props{grid-template-columns:1fr}
+  .figs{grid-template-columns:1fr 1fr}
+  .days{grid-template-columns:repeat(2,1fr)}
+  .app-inner{padding:0 16px 40px}
+  .pbar{flex-wrap:wrap;gap:8px;padding:8px 12px}
+  .pbar>span:first-child{width:100%}
+  .pbar .sp{display:none}
+  .pbtn{padding:5px 10px;font-size:var(--fs-12)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 20 20"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 20 20"><path d="M16 10H5m4-4-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 20 20"><path d="m5 10.5 3.2 3L15 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 20 20"><path d="M10 18s6-5.2 6-10A6 6 0 0 0 4 8c0 4.8 6 10 6 10Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="8" r="2.2" fill="currentColor"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m3 5.5 7 5.5 7-5.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 20 20"><rect x="4" y="9" width="12" height="8.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="6.3" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 6v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="13.8" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-heat" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.4 1.2-3.8 2.3-5 .3 1.6 1.1 2.6 2.2 3C11 8.5 11.2 5.5 12 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M21 10.5v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="m11.5 9-2 3.2h3L10.5 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14Zm0 0 7-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 8.5h14M7 3v3M13 3v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.8 17c.8-3 3.3-4.6 6.2-4.6s5.4 1.6 6.2 4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 20 20"><path d="M3 4.5c2.5-1 5-1 7 .5 2-1.5 4.5-1.5 7-.5v11c-2.5-1-5-1-7 .5-2-1.5-4.5-1.5-7-.5v-11Zm7 .5v11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 20 20"><path d="M4 16h3l8.5-8.5-3-3L4 13v3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 20 20"><path d="M3 9.5 10 3.5l7 6V17H3V9.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 17v-4.5h4V17" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 20 20"><rect x="5.5" y="2.5" width="9" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 14.5h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 20 20"><path d="m10 3 2.1 4.4 4.8.6-3.5 3.3.9 4.7L10 13.7 5.7 16l.9-4.7L3.1 8l4.8-.6L10 3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 20 20"><path d="M3 16.5h14M5.5 13.5v-4M10 13.5V5.5M14.5 13.5v-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 20 20"><rect x="3" y="8" width="14" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 8h15v-2.5h-15V8Zm7.5-2.5V17M10 5.5C8.5 3 6 3.2 6 4.6S8.3 5.5 10 5.5Zm0 0c1.5-2.5 4-2.3 4-.9S11.7 5.5 10 5.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-video" viewBox="0 0 20 20"><rect x="2.5" y="5" width="10.5" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13 9 4.5-2.5v7L13 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="pbar">
+  <span><b>Little Palm lead generation</b> · redesign prototype</span>
+  <span class="ph">A concept study. Little Palm is a fictional brand, and all prices, rates and property data are placeholders</span>
+  <span class="sp"></span>
+  <button class="pbtn" id="notesBtn" aria-pressed="true">Design notes</button>
+  <button class="pbtn" id="restartBtn">Restart</button>
+</header>
+
+<div class="wrap" id="wrap">
+  <main class="app" id="app">
+    <div class="app-inner">
+      <div class="app-head"><span class="wordmark">Little Palm</span><span class="hint" id="headRight"></span></div>
+      <div id="screen"></div>
+      <p class="foot hint">Concept prototype for discussion. Little Palm is a fictional brand, not affiliated with any company, and every figure here is a placeholder.</p>
+    </div>
+  </main>
+  <aside id="notes" aria-label="Design notes"></aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   Data
+   ========================================================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ico=(id,s=20)=>`<svg width="${s}" height="${s}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const PROD={
+  solar:{n:'Solar panels',p:'Solar',i:'sun',d:'Make your own power and lower your bill'},
+  battery:{n:'Battery backup',p:'Battery backup',i:'battery',d:'Keep the lights on during outages'},
+  heatpump:{n:'Heat pump',p:'Heat pump',i:'heat',d:'Efficient heating and cooling in one system'},
+  efficiency:{n:'Ways to use less',p:'Ways to use less',i:'leaf',d:'A free saving plan with rewards. Renters welcome'}
+};
+const ORDER=['solar','battery','heatpump','efficiency'];
+
+const PAIN={
+  P1:'Forced to choose too early, and only once',
+  P2:'Several services mean repeating the flow',
+  P3:'No guidance on what fits',
+  P4:'Big asks before any benefit',
+  P5:'Unclear where answers go',
+  P6:'Wrong “facts” that can’t be fixed',
+  P7:'A thin payoff',
+  P8:'“Maybe later” isn’t really later',
+  P9:'The same questions again and again'
+};
+
+// Placeholder rates by the first digit of the ZIP code
+const REG={0:['the Northeast',.31],1:['New York and Pennsylvania',.24],2:['the Mid-Atlantic',.16],3:['the Southeast',.15],4:['the Midwest',.16],5:['the Upper Midwest',.15],6:['the Central US',.15],7:['the South Central US',.14],8:['the Mountain West',.15],9:['the West Coast',.32]};
+
+const HEAT_Q=[['gas','Natural gas'],['oil','Oil or propane'],['elec','Electric baseboard or furnace'],['hp','Heat pump'],['ns','Not sure']];
+const HEAT_FACT={gas:'Natural gas furnace',oil:'Oil boiler',elec:'Electric baseboard',hp:'Heat pump',ns:'Not sure'};
+
+const FACTS=[
+  {k:'type',l:'Home type',o:['Single-family home','Townhouse','Condo','Mobile home'],src:'From property records',v:'Single-family home',show:()=>true},
+  {k:'size',l:'Home size',o:['Under 1,200 sq ft','About 1,850 sq ft','1,200 to 2,500 sq ft','Over 2,500 sq ft'],src:'From property records',v:'About 1,850 sq ft',show:()=>true},
+  {k:'roof',l:'Roof type',o:['Asphalt shingle','Metal','Tile','Flat or membrane','Not sure'],src:'From satellite imagery',v:'Asphalt shingle',show:()=>has('solar')},
+  {k:'roofAge',l:'Roof age',o:['Under 10 years','10 to 20 years','Over 20 years','Not sure'],src:'',v:'',show:()=>has('solar')},
+  {k:'shade',l:'Shade on the roof',o:['Little or no shade','Some shade','Lots of shade'],src:'From satellite imagery',v:'Some shade',show:()=>has('solar')},
+  {k:'heat',l:'Heating',o:['Natural gas furnace','Oil boiler','Propane furnace','Electric baseboard','Heat pump','Not sure'],src:'Common for homes like yours',v:'Natural gas furnace',show:()=>true},
+  {k:'cool',l:'Cooling',o:['Central AC','Window units','No AC','Not sure'],src:'From property records',v:'Window units',show:()=>has('heatpump')},
+  {k:'backup',l:'Keep running in an outage',o:['Essentials (fridge, lights, Wi-Fi)','Most of the home','Whole home'],src:'A common starting point',v:'Essentials (fridge, lights, Wi-Fi)',show:()=>has('battery')}
+];
+
+/* =========================================================
+   State
+   ========================================================= */
+let S;
+function fresh(){
+  return {screen:'landing',history:[],visited:new Set(['landing']),bill:290,products:[],path:'A',zip:'',own:'',
+    heat:'',outage:'',priority:'',email:'',emailSent:false,address:'',facts:null,billUp:false,pay:'buy',
+    kind:'video',day:null,slot:null,name:'',phone:'',textOk:false,account:false,captured:[],emailOpen:false};
+}
+S=fresh();
+const has=p=>S.products.includes(p);
+const hardware=()=>S.products.some(p=>p!=='efficiency');
+const region=()=>REG[(S.zip||'0')[0]]||REG[0];
+function capture(k,v,code,gate){
+  const i=S.captured.findIndex(c=>c.k===k);
+  if(i>=0&&S.captured[i].v===v)return; // same answer confirmed later: keep where it was first given
+  const rec={k,v,code,gate};
+  if(i>=0)S.captured[i]=rec;else S.captured.push(rec);
+}
+function initFacts(){
+  if(S.facts)return;
+  S.facts={};
+  FACTS.forEach(f=>S.facts[f.k]={v:f.v,st:f.v?'record':'missing'});
+  if(S.heat){S.facts.heat={v:HEAT_FACT[S.heat],st:'told'};}
+}
+const fv=k=>S.facts&&S.facts[k]?S.facts[k].v:'';
+
+/* =========================================================
+   Estimate model (placeholder arithmetic, not real pricing)
+   ========================================================= */
+function heatKey(v){v=(v||'').toLowerCase();
+  if(v.includes('gas'))return 'gas';if(v.includes('oil'))return 'oil';if(v.includes('propane'))return 'propane';
+  if(v.includes('electric'))return 'elec';if(v.includes('heat pump'))return 'hp';return 'ns';}
+function compute(mode){
+  const t=mode==='tailored',B=S.bill,r=region()[1];
+  const w=t?(S.billUp?.05:.08):.18;
+  const items=[];
+  ORDER.filter(has).forEach(p=>{
+    let save=0,up=0,mo=0,detail='',x={};
+    if(p==='solar'){
+      const kwh=B*12/r;const kw=Math.min(14,Math.max(3,kwh*.85/1300));
+      let shade=1,roofF=1;
+      if(t){const s=fv('shade');shade=s.startsWith('Lots')?.72:s.startsWith('Some')?.9:1;const ro=fv('roof');roofF=(ro==='Tile'||ro==='Metal')?1.12:1;}
+      save=B*12*.8*shade;up=kw*3100*roofF*.7;mo=kw*15*roofF;
+      const panels=Math.round(kw*1000/400);
+      detail=t?`${kw.toFixed(1)} kW system, ${panels} panels`:`About ${Math.round(kw*.85)}–${Math.round(kw*1.15)} kW for a bill like yours`;
+      x={kw,panels};
+    }
+    if(p==='battery'){
+      const n=t?Math.max(1,FACTS.find(f=>f.k==='backup').o.indexOf(fv('backup'))+1):1;
+      save=B*12*(has('solar')?.06:.02);up=n*14500*.7;mo=n*55;
+      detail=`${n} batter${n>1?'ies':'y'}, ${(n*13.5).toFixed(1).replace('.0','')} kWh of backup`;
+    }
+    if(p==='heatpump'){
+      const k=t?heatKey(fv('heat')):(S.heat?heatKey(HEAT_FACT[S.heat]):'ns');
+      const base={gas:500,oil:1250,propane:1100,elec:950,hp:100,ns:600}[k];
+      const sz=t?({'Under 1,200 sq ft':.85,'Over 2,500 sq ft':1.25}[fv('size')]||1):1;
+      save=base*sz;up=18000*sz-2000;mo=up/95;
+      detail=(t?(sz<1?'2-ton':sz>1?'4-ton':'3-ton')+' ducted system':'Sized from your home and heating')+'. Replaces your furnace and AC';
+    }
+    if(p==='efficiency'){save=B*12*.08;detail='Free saving plan, weekly goals and rewards';}
+    const R=v=>[v*(1-w),v*(1+w)];
+    items.push({p,save:R(save),up:R(up),mo:R(mo),detail,...x});
+  });
+  const sum=k=>[0,1].map(i=>items.reduce((a,b)=>a+b[k][i],0));
+  const save=sum('save'),up=sum('up'),mo=sum('mo');
+  // Payback and net change move together with savings, so spread them around the midpoint
+  const mid=a=>(a[0]+a[1])/2;
+  const pb=mid(up)/Math.max(mid(save),1),nt=mid(save)/12-mid(mo),sp=w*(mid(save)/12+mid(mo))/2;
+  return {items,save,up,mo,w,payback:[pb*(1-w),pb*(1+w)],net:[nt-sp,nt+sp]};
+}
+function m(n){n=Math.abs(n);if(n>=10000)return '$'+Math.round(n/1000)+'k';if(n>=1000)return '$'+(Math.round(n/50)*50).toLocaleString('en-US');return '$'+Math.round(n/5)*5;}
+function rng(a){const x=m(a[0]),y=m(a[1]);return x===y?x:x+'–'+y;}
+function yrs(a){const lo=Math.round(a[0]),hi=Math.round(a[1]);if(lo>25)return '25+ yrs';return lo+'–'+Math.min(hi,30)+(hi>30?'+':'')+' yrs';}
+function precision(mode){
+  if(mode==='rough')return S.path==='B'?4:3;
+  return 7+(S.billUp?1:0);
+}
+
+/* =========================================================
+   Shared UI pieces
+   ========================================================= */
+const STAGE_COPY=['Answer a few questions to see a rough estimate. No contact details needed.','Add your address and check your home’s details to sharpen the estimate.','Choose what happens next. Nothing happens until you pick.','All done. Everything you shared is listed in your confirmation email.'];
+function stages(idx,frac,copy){
+  const lis=['Estimate','Customize','Next steps'].map((n,i)=>{
+    const done=i<idx||(i===idx&&frac>=1);const cur=i===idx&&!done;
+    const w=i<idx?100:i===idx?Math.round(frac*100):0;
+    return `<li class="${done?'done':''} ${cur?'current':''}"><div class="track"><div class="fill" style="width:${w}%"></div></div><div class="lab"><span class="dot">${done?ico('check',10):i+1}</span>${n}</div></li>`;
+  }).join('');
+  const ci=frac>=1?idx+1:idx;
+  return `<div class="stages" aria-label="Progress"><ol>${lis}</ol><div class="where">${copy||STAGE_COPY[ci]}</div></div>`;
+}
+function choice({type='radio',name,value,checked,icon,t,d,why,compact}){
+  return `<label class="choice${compact?' compact':''}" data-type="${type}"><input type="${type}" name="${name}" value="${value}" ${checked?'checked':''}>`+
+    (icon?`<span class="ic">${ico(icon,22)}</span>`:'')+
+    `<span class="txt"><span class="t">${t}</span>${d?`<span class="d">${d}</span>`:''}${why?`<span class="why-r">${ico('check',14)}<span>${why}</span></span>`:''}</span>`+
+    `<span class="mark">${type==='checkbox'?ico('check',16):''}</span></label>`;
+}
+function bar(primaryLabel,{disabled=false,arrow=true,back=true,id='primary'}={}){
+  return `<div class="action-bar">${back&&S.history.length?`<button class="btn btn-back" data-back>${ico('back')} Back</button>`:''}<button class="btn" id="${id}" ${disabled?'disabled':''}>${primaryLabel}${arrow?' <svg class="ar" width="20" height="20"><use href="#i-arrow"/></svg>':''}</button></div>`;
+}
+function banner(kind,icon,html){return `<div class="banner ${kind}">${ico(icon,18)}<span>${html}</span></div>`;}
+const QUIZ_BANNER=()=>banner('info','info','<b>We’ll help you figure out what can save you money</b> and give you a first estimate. No contact details needed for that.');
+function fig(k,v,s,cls=''){return `<div class="fig ${cls}"><span class="k">${k}</span><span class="v num">${v}</span><span class="s">${s}</span></div>`;}
+
+function estimateCard(mode){
+  const e=compute(mode),hw=hardware(),t=mode==='tailored';
+  const pills=e.items.map(i=>`<span class="pill">${ico(PROD[i.p].i,14)}${PROD[i.p].p}</span>`).join('');
+  let figs;
+  if(!hw){
+    figs=fig('Upfront','$0','free to join')+fig('Monthly','$0','no payment')+fig('Saving',rng(e.save.map(v=>v/12)),'per month','pos');
+  }else if(S.pay==='buy'){
+    figs=fig('Upfront',rng(e.up),'after tax credits')+fig('Monthly','$0','nothing to pay')+fig('Pays back in',yrs(e.payback),e.payback[0]>25?'mainly for backup power':'then it’s all savings','pos');
+  }else{
+    const [lo,hi]=e.net;let k,v,s,cls;
+    if(lo>=0){k='Net saving';v=rng([lo,hi]);s='per month after payment';cls='pos';}
+    else if(hi<=0){k='Net cost';v=rng([-hi,-lo]);s='more per month than today';cls='neg';}
+    else{k='Net change';v='−'+m(-lo)+' to +'+m(hi);s='per month vs. today';cls='';}
+    figs=fig('Upfront','$0','nothing to buy')+fig('Monthly',rng(e.mo),'fixed payment')+fig(k,v,s,cls);
+  }
+  const p=precision(mode);
+  const how=[
+    ['Your bill',`$${S.bill} / month`,S.billUp?'From your uploaded bill':'You told us'],
+    [`Electricity rate in ${region()[0]}`,`≈${Math.round(region()[1]*100)}¢ / kWh`,`Looked up from ZIP ${S.zip||'02139'} (placeholder)`],
+    ['Home',S.own==='other'?'Shared ownership':'You own it','You told us']
+  ];
+  if(S.heat&&!t)how.push(['Heating',HEAT_FACT[S.heat],'You told us']);
+  if(t){
+    FACTS.filter(f=>f.show()).forEach(f=>{const x=S.facts[f.k];if(x&&x.v)how.push([f.l,x.v,x.st==='record'?f.src:x.st==='told'?'You told us':'You confirmed this']);});
+  }
+  if(hw)how.push(['Federal tax credit','30% on solar and batteries','Placeholder; varies by product and year']);
+  if(has('solar'))how.push(['Assumed rate increase','3% / year','Industry average (placeholder)']);
+  const byProd=e.items.map(i=>{
+    const cost=PROD[i.p]&&i.p==='efficiency'?'Free':S.pay==='buy'?rng(i.up)+' upfront':rng(i.mo)+' / month';
+    return `<li><span><b>${PROD[i.p].n}</b><small>${i.detail}</small></span><b class="num">${rng(i.save)} / yr<small>${hw?cost:'Free'}</small></b></li>`;
+  }).join('');
+  return `<div class="estimate">
+    <div class="top">
+      <span class="tag">${t?ico('check',12)+' Tailored estimate':'Rough estimate'}</span>
+      <div class="ctx">Estimated savings on your energy bills</div>
+      <div class="big num"><span class="n">${rng(e.save)}</span><small> / year</small></div>
+      <div class="for">${pills}</div>
+    </div>
+    <div class="body">
+      ${hw?`<div class="seg" role="group" aria-label="Way to pay"><button data-pay="buy" aria-pressed="${S.pay==='buy'}">Buy outright</button><button data-pay="sub" aria-pressed="${S.pay==='sub'}">$0 down plan</button></div>`:''}
+      <div class="figs">${figs}</div>
+      <div class="precision"><div class="t"><span>How precise is this?</span><span>${p} of 8 details · ±${Math.round(e.w*100)}%</span></div><div class="bar"><i style="width:${p/8*100}%"></i></div>
+        <div class="hint">${!hw?'Connecting your utility account in the app turns this into your real numbers.':t?(S.billUp?'As precise as it gets without a visit. A firm quote only needs an advisor to check your roof and electrical panel.':'Uploading a bill would narrow this to about ±5%.'):'Adding your address and checking your home’s details narrows this to about ±8%.'}</div></div>
+      ${e.items.length>1?`<details class="how"><summary>${ico('chev',16)}See it by product</summary><ul>${byProd}</ul></details>`:''}
+      <details class="how"><summary>${ico('chev',16)}How we got this</summary><ul>${how.map(h=>`<li><span>${h[0]}<small>${h[2]}</small></span><b class="num">${h[1]}</b></li>`).join('')}</ul></details>
+    </div>
+  </div>`;
+}
+function bindPay(){
+  $$('[data-pay]').forEach(b=>b.onclick=()=>{S.pay=b.dataset.pay;const open=$$('details.how').map(d=>d.open);render(false);$$('details.how').forEach((d,i)=>d.open=!!open[i]);});
+}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600);}
+function roofSvg(panels){
+  const n=Math.min(panels,24),cols=8,pw=30,ph=18,gap=4;
+  let rects='';for(let i=0;i<n;i++){const c=i%cols,r=Math.floor(i/cols);rects+=`<rect x="${26+c*(pw+gap)}" y="${106+r*(ph+gap)}" width="${pw}" height="${ph}" rx="2" fill="#1F4A36"/><path d="M${26+c*(pw+gap)+pw/2} ${106+r*(ph+gap)}v${ph}" stroke="#3E6B55" stroke-width="1"/>`;}
+  return `<svg viewBox="0 0 320 194" width="100%" role="img" aria-label="Roof layout with ${n} panels on the south-facing side"><rect x="14" y="14" width="292" height="170" rx="6" fill="#D9D3C4"/><path d="M14 80h292" stroke="#B9B19E" stroke-width="2"/><text x="22" y="34" font-size="11" fill="#6B7268" font-family="Inter,sans-serif">North-facing</text><text x="22" y="98" font-size="11" fill="#6B7268" font-family="Inter,sans-serif">South-facing · best sun</text><circle cx="286" cy="40" r="16" fill="#C9E38A" opacity=".55"/>${rects}</svg>`;
+}
+function days(){
+  const out=[];const d=new Date();d.setHours(12);
+  while(out.length<4){d.setDate(d.getDate()+1);if(d.getDay()!==0&&d.getDay()!==6)out.push(new Date(d));}
+  return out.map(x=>({key:x.toDateString(),dow:x.toLocaleDateString('en-US',{weekday:'short'}),dm:x.toLocaleDateString('en-US',{month:'short',day:'numeric'})}));
+}
+const TIMES=['9:00 AM','10:30 AM','12:00 PM','2:00 PM','4:30 PM','6:00 PM'];
+function slotText(){const d=days().find(x=>x.key===S.day);return d?`${d.dow} ${d.dm} at ${S.slot}`:'';}
+function primaryNext(){return hardware()&&S.own!=='rent'?'advisor':'account';}
+
+/* =========================================================
+   Screens
+   ========================================================= */
+const SCR={};
+
+SCR.landing={code:'R1',name:'Landing',grp:'Start',
+  note:{dec:'Leads with the payoff and says what it costs the customer: about two minutes and no phone number. The bill slider from today’s homepage stays, but its value is now carried into the estimate instead of being asked for again later.',fix:['P4','P9'],cap:['Monthly bill (anonymous)']},
+  render:()=>`
+  <div class="eyebrow">Solar · heat pumps · batteries · using less</div>
+  <h1 class="hero-h">Let’s cut your energy bill</h1>
+  <p class="lede">See what could work for your home and what it would cost, upfront and monthly. It takes about two minutes, and you won’t need to give us a phone number.</p>
+  <div class="panel">
+    <div class="slider"><label class="label" for="bill">What was your last energy bill?</label>
+      <div class="readout num" id="billOut">$${S.bill}</div>
+      <input type="range" id="bill" min="20" max="600" step="5" value="${S.bill}">
+      <div class="ends hint num"><span>$20</span><span>$600+</span></div></div>
+    <button class="btn btn-block" id="primary">Show me how to cut it <svg class="ar" width="20" height="20"><use href="#i-arrow"/></svg></button>
+  </div>
+  <div class="props">
+    <div class="prop">${ico('chart')}<span><b>A real range</b>Savings, upfront and monthly cost</span></div>
+    <div class="prop">${ico('edit')}<span><b>You stay in control</b>Check and change anything we assume</span></div>
+    <div class="prop">${ico('lock')}<span><b>No surprise calls</b>We only call if you book a time</span></div>
+  </div>`,
+  bind(){sliderBind();$('#primary').onclick=()=>{capture('bill','$'+S.bill+' / month','R1','Before any payoff, anonymous');go('fork');};}
+};
+function sliderBind(){
+  const r=$('#bill'),o=$('#billOut');
+  const u=()=>{const p=(r.value-r.min)/(r.max-r.min)*100;r.style.setProperty('--p',p+'%');S.bill=+r.value;o.textContent='$'+r.value+(r.value==r.max?'+':'');};
+  r.oninput=u;u();
+}
+
+SCR.fork={code:'R2',name:'What to explore',grp:'Estimate',stage:[0,.1],
+  note:{dec:'Multi-select replaces the one-choice picker, so someone interested in solar and a battery goes through once and gets one combined estimate. People who don’t know what they need get a guided route instead of guessing.',fix:['P1','P2','P3'],cap:['Product interest']},
+  render:()=>`
+  ${stages(0,.1)}
+  <h2 class="q">What would you like to explore?</h2>
+  <fieldset class="choices"><legend class="hint">Pick as many as you like. You’ll get one combined estimate.</legend>
+    ${ORDER.map(p=>choice({type:'checkbox',name:'prod',value:p,checked:has(p),icon:PROD[p].i,t:PROD[p].n,d:PROD[p].d})).join('')}
+  </fieldset>
+  <div class="or">or</div>
+  <button class="guide-card" id="notSure"><span class="ic">${ico('info',22)}</span><span class="txt" style="display:grid;gap:2px"><span style="font-weight:600">Not sure? Help me figure out what fits</span><span class="hint">Three quick questions, then a recommendation you can change</span></span>${ico('chev')}</button>
+  ${bar('Continue',{disabled:!S.products.length})}`,
+  bind(){
+    $$('input[name=prod]').forEach(i=>i.onchange=()=>{S.products=$$('input[name=prod]:checked').map(x=>x.value);$('#primary').disabled=!S.products.length;});
+    $('#primary').onclick=()=>{S.path='A';capture('interest',S.products.map(p=>PROD[p].p).join(', '),'R2','Before any payoff, anonymous');go('zip');};
+    $('#notSure').onclick=()=>{S.path='B';S.products=[];capture('interest','Not sure yet (guided)','R2','Before any payoff, anonymous');go('zip');};
+  }
+};
+
+SCR.zip={code:'R3',name:'ZIP code',grp:'Estimate',stage:[0,.3],
+  note:{dec:'ZIP instead of state. It takes the same effort, but it finds the utility’s rates and checks the service area. The reply shows the customer straight away what their answer was used for.',fix:['P5'],cap:['ZIP code']},
+  render:()=>{const ok=/^\d{5}$/.test(S.zip);return `
+  ${stages(0,.3)}
+  ${S.path==='B'?QUIZ_BANNER():''}
+  <h2 class="q">What’s your ZIP code?</h2>
+  <div class="field ${ok?'is-ok':''}" id="zipField">
+    <label class="label" for="zip">ZIP code</label>
+    <div class="control">${ico('pin')}<input id="zip" inputmode="numeric" maxlength="5" placeholder="e.g. 02139" autocomplete="postal-code" value="${esc(S.zip)}"></div>
+    <div id="zipMsg">${ok?zipOk():`<div class="why">${ico('info',16)}<span>We use it to look up your utility’s rates and check that we serve your area. <button class="linkbtn" id="tryZip">Try 02139</button></span></div>`}</div>
+  </div>
+  ${bar('Continue',{disabled:!ok})}`;},
+  bind(){
+    const i=$('#zip');
+    const u=()=>{S.zip=i.value.replace(/\D/g,'').slice(0,5);i.value=S.zip;const ok=S.zip.length===5;$('#zipField').classList.toggle('is-ok',ok);$('#primary').disabled=!ok;if(ok)$('#zipMsg').innerHTML=zipOk();};
+    i.oninput=u;i.focus();
+    const t=$('#tryZip');if(t)t.onclick=()=>{i.value='02139';u();};
+    $('#primary').onclick=()=>{capture('zip',S.zip,'R3','Before any payoff, anonymous');go('bill');};
+  }
+};
+function zipOk(){const r=region();return `<div class="msg">${ico('check',16)}<span>We serve your area. Electricity in ${r[0]} costs about ${Math.round(r[1]*100)}¢ per kWh (placeholder rate).</span></div>`;}
+
+SCR.bill={code:'R4',name:'Monthly bill',grp:'Estimate',stage:[0,.5],
+  note:{dec:'The bill from the homepage is already filled in. The customer confirms it rather than typing it again, which today happens up to three times.',fix:['P9'],cap:['Monthly bill (confirmed)']},
+  render:()=>`
+  ${stages(0,.5)}
+  ${S.path==='B'?QUIZ_BANNER():''}
+  <h2 class="q">About how much is your monthly energy bill?</h2>
+  <div class="slider">
+    <label class="label" for="bill">Average monthly bill</label>
+    <div class="readout num" id="billOut">$${S.bill}</div>
+    <input type="range" id="bill" min="20" max="600" step="5" value="${S.bill}">
+    <div class="ends hint num"><span>$20</span><span>$600+</span></div>
+    <div class="hint">${S.captured.some(c=>c.code==='R1')?'We carried this over from the first page. Adjust it if your bill changes a lot by season.':'A rough guess is fine.'} You can upload a bill later for a sharper estimate.</div>
+  </div>
+  ${bar('Continue')}`,
+  bind(){sliderBind();$('#primary').onclick=()=>{capture('bill','$'+S.bill+' / month','R4','Before any payoff, anonymous');go('own');};}
+};
+
+SCR.own={code:'R5',name:'Own or rent',grp:'Estimate',stage:[0,.7],
+  note:{dec:'The question that decides eligibility comes early, and kindly. Renters aren’t turned away: they go to options they can actually use. “Something else” covers condos and shared ownership, so nobody has to pick a wrong answer.',fix:['P3'],cap:['Home ownership']},
+  render:()=>`
+  ${stages(0,.7)}
+  ${S.path==='B'?QUIZ_BANNER():''}
+  <h2 class="q">Do you own or rent your home?</h2>
+  <fieldset class="choices"><legend class="hint">Choose one</legend>
+    ${choice({name:'own',value:'own',checked:S.own==='own',t:'I own it',compact:true})}
+    ${choice({name:'own',value:'rent',checked:S.own==='rent',t:'I rent it',d:'You’ll still see ways to save',compact:true})}
+    ${choice({name:'own',value:'other',checked:S.own==='other',t:'Something else',d:'Condo, co-op or shared ownership',compact:true})}
+  </fieldset>
+  ${bar(S.path==='B'?'Continue':'See my estimate',{disabled:!S.own})}`,
+  bind(){
+    $$('input[name=own]').forEach(i=>i.onchange=()=>{S.own=i.value;$('#primary').disabled=false;$('#primary').firstChild.textContent=S.own==='rent'?'See my options ':(S.path==='B'?'Continue ':'See my estimate ');});
+    $('#primary').onclick=()=>{
+      capture('own',{own:'Owns',rent:'Rents',other:'Shared ownership'}[S.own],'R5','Before any payoff, anonymous');
+      if(S.own==='rent'){S.products=['efficiency'];go('renter');}
+      else go(S.path==='B'?'q1':'estimate');
+    };
+  }
+};
+
+SCR.renter={code:'R5r',name:'Renter options',grp:'Estimate',stage:[0,1],
+  note:{dec:'Instead of a dead end, renters get an estimate for what they can do, a free account whose benefits are named, and a way to bring their landlord in. It’s the same estimate card, so the experience stays consistent.',fix:['P3','P7'],cap:['Nothing new']},
+  render:()=>`
+  ${stages(0,1,'Here’s what you can do as a renter. Nothing has been sent to anyone.')}
+  <h2 class="q">Renting? You can still cut your bill</h2>
+  <p class="sub-q">Solar and heat pumps usually need the owner’s sign-off, so here’s what you can do on your own today.</p>
+  ${estimateCard('rough')}
+  <ul class="benefits">
+    <li><span class="ic">${ico('chart',18)}</span><span><b>A saving plan for your home</b><span>Small changes ranked by how much they save, using your real bill.</span></span></li>
+    <li><span class="ic">${ico('gift',18)}</span><span><b>200 reward points for signing up</b><span>Then more for each weekly goal. Spend them on gift cards and smart-home gear.</span></span></li>
+  </ul>
+  <div class="stack">
+    <button class="btn btn-block" id="primary">Create an account and get 200 points <svg class="ar" width="20" height="20"><use href="#i-arrow"/></svg></button>
+    <button class="next-alt" id="landlord"><span class="ic">${ico('home',18)}</span><span class="txt"><span class="t">Send solar info to your landlord</span><span class="d">A one-page summary they can act on. We don’t contact them.</span></span>${ico('chev',18)}</button>
+    <button class="btn btn-tertiary" data-back>Actually, I own my home</button>
+  </div>`,
+  bind(){
+    bindPay();
+    $('#primary').onclick=()=>go('account');
+    $('#landlord').onclick=()=>toast('Link copied. Share it with your landlord however you like.');
+  }
+};
+
+// Quiz (path B)
+function quizScreen(code,name,frac,q,nameKey,opts,cap){
+  return {code,name,grp:'Estimate',stage:[0,frac],quiz:true,
+    note:{dec:'A short quiz for people who aren’t sure. The banner says what the answers are for. Each answer feeds the recommendation and is carried into the customize step as a pre-filled fact, so nothing is asked twice.',fix:['P3','P5','P9'],cap:[cap]},
+    render:()=>`
+    ${stages(0,frac)}
+    ${QUIZ_BANNER()}
+    <h2 class="q">${q}</h2>
+    <fieldset class="choices"><legend class="hint">Choose one</legend>
+      ${opts.map(o=>choice({name:nameKey,value:o[0],checked:S[nameKey]===o[0],t:o[1],d:o[2],compact:true})).join('')}
+    </fieldset>
+    ${bar('Continue',{disabled:!S[nameKey]})}`,
+    bind(){
+      $$(`input[name=${nameKey}]`).forEach(i=>i.onchange=()=>{S[nameKey]=i.value;S.recDone=false;$('#primary').disabled=false;});
+      $('#primary').onclick=()=>{capture(nameKey,opts.find(o=>o[0]===S[nameKey])[1],code,'Before any payoff, anonymous');go(code==='Q1'?'q2':code==='Q2'?'q3':'rec');};
+    }};
+}
+SCR.q1=quizScreen('Q1','Heating',.78,'How do you heat your home?','heat',HEAT_Q,'Heating type');
+SCR.q2=quizScreen('Q2','Power outages',.84,'How often does your power go out?','outage',[['rare','Rarely'],['few','A few times a year'],['often','Often, or for long stretches']],'Outage frequency');
+SCR.q3=quizScreen('Q3','Priorities',.9,'What matters most to you?','priority',[['bill','The lowest monthly bill'],['backup','Power during outages'],['clean','Cleaner energy'],['upfront','Paying nothing upfront']],'Top priority');
+
+function recommend(){
+  const r={};
+  if(S.bill>=100)r.solar={on:true,why:`At $${S.bill} a month, solar can pay for itself in your area.`};
+  else r.solar={on:false,why:'Your bill is on the low side, so solar would take longer to pay off.'};
+  if(S.outage!=='rare'||S.priority==='backup')r.battery={on:true,why:S.priority==='backup'?'You said power during outages matters most.':'You lose power a few times a year or more.'};
+  else r.battery={on:false,why:'Optional: outages are rare for you, but a battery can still store cheap solar power.'};
+  if(S.heat==='oil'||S.heat==='elec')r.heatpump={on:true,why:`Heat pumps usually cost far less to run than ${S.heat==='oil'?'oil or propane':'electric resistance'} heat.`};
+  else if(S.heat==='hp')r.heatpump={on:false,why:'You already have a heat pump, so there’s little to gain.'};
+  else r.heatpump={on:S.priority==='clean',why:S.heat==='gas'?'Optional: savings over gas are smaller, but it also replaces your AC.':'Optional: we can tell you more once we know your heating.'};
+  r.efficiency={on:S.bill<100,why:'Free, and it works alongside anything else.'};
+  return r;
+}
+SCR.rec={code:'Q4',name:'Recommendation',grp:'Estimate',stage:[0,.95],quiz:true,
+  note:{dec:'The recommendation gives a reason for each product, tied to the customer’s own answers. It’s pre-selected but editable, and then it joins exactly the same estimate as people who picked products themselves.',fix:['P3','P1'],cap:['Product interest (recommended, then adjusted)']},
+  render:()=>{
+    const r=recommend();
+    if(!S.recDone){S.products=ORDER.filter(p=>r[p].on);S.recDone=true;}
+    if(S.priority==='upfront')S.pay='sub';
+    const names=S.products.map(p=>PROD[p].n.toLowerCase());
+    const title=names.length?names.join(' + ').replace(/^./,c=>c.toUpperCase())+(names.length>1?' look':' looks')+' like the best fit':'Pick what you’d like to explore';
+    return `
+    ${stages(0,.95)}
+    ${QUIZ_BANNER()}
+    <h2 class="q" id="recTitle">${title}</h2>
+    <p class="sub-q">Based on your answers. Add or remove anything before you see the numbers.</p>
+    <fieldset class="choices">
+      ${ORDER.map(p=>choice({type:'checkbox',name:'prod',value:p,checked:has(p),icon:PROD[p].i,t:PROD[p].n,d:r[p].why})).join('')}
+    </fieldset>
+    ${bar('See my estimate',{disabled:!S.products.length})}`;},
+  bind(){
+    $$('input[name=prod]').forEach(i=>i.onchange=()=>{S.products=$$('input[name=prod]:checked').map(x=>x.value);$('#primary').disabled=!S.products.length;
+      const names=S.products.map(p=>PROD[p].n.toLowerCase());$('#recTitle').textContent=names.length?'Your picks: '+names.join(' + '):'Pick what you’d like to explore';});
+    $('#primary').onclick=()=>{capture('interest',S.products.map(p=>PROD[p].p).join(', ')+' (recommended)','Q4','Before any payoff, anonymous');go('estimate');};
+  }
+};
+
+SCR.estimate={code:'R6',name:'Rough estimate',grp:'Estimate',stage:[0,1],
+  note:{dec:'The first payoff comes before any contact detail: one combined range for everything selected, the upfront and monthly cost for both ways to pay, and every input listed. To go on and customize, the customer gives an email address and the estimate is sent to it automatically, with what they picked (or what we recommended) and the ranges. The ask comes straight after the payoff, says exactly what it triggers, and promises no sales call.',fix:['P4','P7','P5'],cap:['Email (required to customize; the estimate is sent to it)']},
+  render:()=>`
+  ${stages(0,1)}
+  <h2 class="q">Here’s your rough estimate</h2>
+  <p class="sub-q">Built from ${S.path==='B'?'six':'three'} answers. Nothing has been sent to anyone.</p>
+  ${estimateCard('rough')}
+  ${banner('warn','alert','<b>This is a range, not a quote.</b> Your address and home details will narrow it.')}
+  ${hardware()?gateBlock():`<button class="btn btn-block" id="primary">See my next steps <svg class="ar" width="20" height="20"><use href="#i-arrow"/></svg></button>`}
+  ${S.history.length?`<div class="action-bar"><button class="btn btn-back" data-back>${ico('back')} Back</button></div>`:''}`,
+  bind(){
+    bindPay();
+    if(hardware())bindGate();else $('#primary').onclick=()=>go('next');
+  }
+};
+function picksText(){
+  const names=S.products.map(p=>PROD[p].p).join(', ');
+  return S.path==='B'?`what we recommended for you (${names})`:`what you picked (${names})`;
+}
+function gateBlock(){
+  if(S.emailSent)return `${banner('ok','check',`<b>Sent to ${esc(S.email)}.</b> It has ${picksText()} and these ranges.`)}
+    <button class="btn btn-block" id="primary">Make it more accurate <svg class="ar" width="20" height="20"><use href="#i-arrow"/></svg></button>`;
+  const ok=/.+@.+\..+/.test(S.email);
+  return `<div class="panel" style="gap:var(--s-3)">
+    <div style="display:grid;gap:4px"><span style="font:700 var(--fs-22)/1.2 var(--font-display)">Next: make it more accurate</span>
+      <span class="note">About a minute. We pre-fill your home’s details for you to check. First, tell us where to send this estimate so you don’t lose it.</span></div>
+    <div class="field"><label class="label" for="email">Email</label>
+      <div class="control">${ico('mail')}<input id="email" type="email" placeholder="you@example.com" autocomplete="email" value="${esc(S.email)}"></div>
+      <button class="linkbtn" id="tryEmail" style="justify-self:start">Use a sample address</button></div>
+    <div class="why">${ico('mail',16)}<span>We’ll email you this estimate: ${picksText()}, your savings range, and the upfront and monthly cost for both ways to pay.</span></div>
+    ${banner('trust','lock','<b>This won’t trigger a sales call.</b> You’ll get this estimate and one reminder in a week. Unsubscribe any time.')}
+    <button class="btn btn-block" id="primary" ${ok?'':'disabled'}>Email my estimate and continue <svg class="ar" width="20" height="20"><use href="#i-arrow"/></svg></button>
+  </div>`;
+}
+function bindGate(){
+  const btn=$('#primary');
+  if(S.emailSent){btn.onclick=()=>go('address');return;}
+  const i=$('#email');
+  const u=()=>{S.email=i.value.trim();btn.disabled=!/.+@.+\..+/.test(S.email);};
+  i.oninput=u;
+  $('#tryEmail').onclick=()=>{i.value='sam@example.com';u();};
+  btn.onclick=()=>{S.emailSent=true;capture('email',S.email,'R6','After the rough estimate, required to customize');toast('Estimate sent to '+S.email+' (prototype: nothing was actually sent)');go('address');};
+}
+
+SCR.address={code:'R7',name:'Address',grp:'Customize',stage:[1,.2],
+  note:{dec:'The address is asked for only after the customer has seen a number, and the reason sits next to the field: we use it to fill things in for them, not to quiz them.',fix:['P4','P5'],cap:['Street address']},
+  render:()=>`
+  ${stages(1,.2)}
+  ${S.emailSent?banner('ok','check',`<b>Your estimate is on its way to ${esc(S.email)}.</b> Now let’s sharpen it.`):''}
+  <h2 class="q">What’s your address?</h2>
+  <div class="field">
+    <label class="label" for="addr">Street address</label>
+    <div class="control">${ico('home')}<input id="addr" placeholder="Start typing your address" autocomplete="street-address" value="${esc(S.address)}"></div>
+    <button class="linkbtn" id="tryAddr" style="justify-self:start">Use a sample address</button>
+  </div>
+  <div class="why">${ico('info',16)}<span>We look up public property records and satellite imagery to fill in your home’s details, so you don’t have to. You’ll check everything on the next screen. Your address isn’t shared with anyone.</span></div>
+  ${bar('Find my home',{disabled:S.address.length<6})}`,
+  bind(){
+    const i=$('#addr');const u=()=>{S.address=i.value;$('#primary').disabled=S.address.trim().length<6;};
+    i.oninput=u;i.focus();
+    $('#tryAddr').onclick=()=>{i.value='42 Linden Street, ZIP '+(S.zip||'02139');u();};
+    $('#primary').onclick=()=>{capture('address',S.address,'R7','After the rough estimate');initFacts();go('lookup');};
+  }
+};
+
+SCR.lookup={code:'R8',name:'Looking up your home',grp:'Customize',stage:[1,.35],noHistory:true,
+  note:{dec:'Keeps the as-is flow’s strongest moment, the sense that “they know my house”, but keeps it short and leads straight into checking the details.',fix:[],cap:['Nothing new']},
+  render:()=>`
+  ${stages(1,.35)}
+  <h2 class="q">Looking up your home…</h2>
+  <div class="loader">
+    ${['Found your home','Checked property records','Measured your roof and its sun','Matched your utility’s rates'].map((t,i)=>`<div class="row" data-i="${i}"><span class="c">${ico('check',14)}</span>${t}</div>`).join('')}
+  </div>`,
+  bind(){
+    const rows=$$('.loader .row');let i=0;
+    const shown=rows.filter((r,k)=>k!==2||has('solar'));
+    rows.forEach((r,k)=>{if(k===2&&!has('solar'))r.remove();});
+    const tick=()=>{if(S.screen!=='lookup')return;if(i<shown.length){shown[i++].classList.add('on');setTimeout(tick,380);}else setTimeout(()=>{if(S.screen==='lookup')go('facts',{replace:true});},350);};
+    setTimeout(tick,250);
+  }
+};
+
+SCR.facts={code:'R9',name:'Check your home’s details',grp:'Customize',stage:[1,.55],
+  note:{dec:'Property data is pre-filled with its source and can be corrected in one tap. The estimate updates as the customer edits, so corrections visibly matter. Data we don’t have is asked for openly instead of guessed. Answers from the quiz show up as “You told us”.',fix:['P6','P9','P5'],cap:['Confirmed home details']},
+  render:()=>`
+  ${stages(1,.55)}
+  <h2 class="q">We found a few details about your home</h2>
+  <p class="sub-q">Check they’re right. Change anything that’s off and your estimate updates as you go.</p>
+  <div class="facts">${FACTS.filter(f=>f.show()).map(factRow).join('')}</div>
+  <div class="live" id="live"><span>Estimated savings</span><b class="num" id="liveV">${rng(compute('tailored').save)} / yr</b></div>
+  ${bar('These look right')}`,
+  bind(){
+    $$('[data-fact]').forEach(row=>{
+      const k=row.dataset.fact,btn=row.querySelector('[data-edit]'),sel=row.querySelector('select');
+      btn.onclick=()=>{
+        if(row.classList.contains('editing')){
+          S.facts[k]={v:sel.value,st:'confirmed'};
+          row.outerHTML=factRow(FACTS.find(f=>f.k===k));SCR.facts.bind();
+          const l=$('#live');$('#liveV').textContent=rng(compute('tailored').save)+' / yr';l.classList.remove('pulse');void l.offsetWidth;l.classList.add('pulse');
+          capture('facts',Object.values(S.facts).filter(x=>x.st==='confirmed').length+' details corrected or confirmed','R9','After the rough estimate');
+        }else{row.classList.add('editing');row.classList.remove('confirmed','missing');sel.hidden=false;if(!sel.value)sel.selectedIndex=0;btn.innerHTML=ico('check',16)+'Save';sel.focus();}
+      };
+    });
+    $('#primary').onclick=()=>{capture('facts',FACTS.filter(f=>f.show()).length+' home details checked','R9','After the rough estimate');go('usage');};
+  }
+};
+function factRow(f){
+  const x=S.facts[f.k];const miss=!x.v;
+  const src=miss?'Not on record. Add it to sharpen your estimate':x.st==='confirmed'?'You confirmed this':x.st==='told'?'You told us this in the quiz':f.src;
+  return `<div class="fact ${miss?'missing':''} ${x.st==='confirmed'||x.st==='told'?'confirmed':''}" data-fact="${f.k}">
+    <div class="grow"><span class="k">${f.l}</span><span class="v">${miss?'Unknown':esc(x.v)}</span><span class="src">${src}</span>
+    <select hidden aria-label="${f.l}">${f.o.map(o=>`<option ${o===x.v?'selected':''}>${o}</option>`).join('')}</select></div>
+    <button class="btn btn-sm btn-secondary" data-edit>${ico(miss?'edit':'edit',16)}${miss?'Add':'Change'}</button>
+  </div>`;
+}
+
+SCR.usage={code:'R10',name:'Bill upload (optional)',grp:'Customize',stage:[1,.8],
+  note:{dec:'The bill upload is framed as an optional way to sharpen the number, with a skip that’s just as visible. Today it arrives as extra homework after the contact form.',fix:['P4'],cap:['Bill file (optional)']},
+  render:()=>`
+  ${stages(1,.8)}
+  <h2 class="q">Want an even sharper number?</h2>
+  <p class="sub-q">A recent bill shows your actual usage and rate plan. It’s optional: your estimate works without it.</p>
+  ${S.billUp?banner('ok','check','<b>october-bill.pdf added.</b> We found 812 kWh used last month on a time-of-use rate plan.'):`<button class="drop" id="drop"><span class="ic">${ico('upload',24)}</span><b>Upload a bill</b><span class="hint">PDF or a photo. Any recent month works.</span></button>`}
+  <div class="why">${ico('lock',16)}<span>We read your usage and rate from it, then attach it to your estimate. It isn’t shared outside Little Palm.</span></div>
+  <div class="action-bar"><button class="btn btn-back" data-back>${ico('back')} Back</button><button class="btn ${S.billUp?'':'btn-secondary'}" id="primary">${S.billUp?'See my tailored estimate':'Skip for now'} <svg class="ar" width="20" height="20"><use href="#i-arrow"/></svg></button></div>`,
+  bind(){
+    const d=$('#drop');if(d)d.onclick=()=>{S.billUp=true;capture('billfile','october-bill.pdf','R10','After the rough estimate, optional');render(false);};
+    $('#primary').onclick=()=>go('quote');
+  }
+};
+
+SCR.quote={code:'R11',name:'Tailored estimate',grp:'Customize',stage:[1,1],
+  note:{dec:'The tailored estimate still shows the upfront and monthly cost, and spells out the system behind it. It says exactly what’s left before a firm quote (a roof and electrical check), so booking an advisor has a clear purpose.',fix:['P7','P5'],cap:['Nothing new']},
+  render:()=>{const e=compute('tailored');const s=e.items.find(i=>i.p==='solar');return `
+  ${stages(1,1)}
+  <h2 class="q">Your tailored estimate</h2>
+  <p class="sub-q">Updated with your address and the home details you checked.</p>
+  ${estimateCard('tailored')}
+  ${s?`<div class="roof">${roofSvg(s.panels)}<span class="hint">Panel layout for your roof: ${s.panels} panels on the south-facing side. An advisor confirms it on a short video call.</span></div>`:''}
+  ${fv('roofAge')==='Over 20 years'?banner('warn','alert','<b>Your roof may need work first.</b> Roofs over 20 years old are often replaced before panels go on. Your advisor can price both together.'):''}
+  ${banner('info','info','<b>One step from a firm quote.</b> An advisor checks your roof and electrical panel, then sends a fixed price. There’s no obligation.')}
+  ${bar('See my next steps')}`;},
+  bind(){bindPay();$('#primary').onclick=()=>go('next');}
+};
+
+SCR.next={code:'R12',name:'Next steps',grp:'Next steps',stage:[2,.4],
+  note:{dec:'One primary action, chosen from what the customer has done, with the other options visible alongside it. Each says what will happen, who will get in touch and when. The option they pick tells sales how warm the lead is.',fix:['P8','P5'],cap:['Intent (which option they pick)']},
+  render:()=>{const pn=primaryNext();
+  const advisor=`<span class="badge">Recommended for you</span><h4>Talk to an energy advisor</h4><p class="note">A 20-minute call to check your roof and electrical panel and turn this into a firm quote.</p>
+    <ul class="expect"><li>${ico('cal',16)}<span>You pick the time. We’ll ask for a phone number on the next screen, and only for this call.</span></li><li>${ico('user',16)}<span>One advisor, named in your confirmation email.</span></li><li>${ico('check',16)}<span>No obligation. Cancel or reschedule from the email.</span></li></ul>
+    <button class="btn btn-block" data-go="schedule">Choose a time <svg class="ar" width="20" height="20"><use href="#i-arrow"/></svg></button>`;
+  const account=`<span class="badge">Recommended for you</span><h4>Create an account to track your savings and earn rewards</h4><p class="note">Free. Your estimate stays saved and updates when rates or rebates change.</p>
+    <ul class="expect"><li>${ico('gift',16)}<span><b>200 reward points</b> as soon as you sign up.</span></li><li>${ico('chart',16)}<span>A saving plan ranked by what saves you most.</span></li><li>${ico('star',16)}<span>Weekly goals that earn more points.</span></li><li>${ico('lock',16)}<span>No calls. Just a sign-in link by email.</span></li></ul>
+    <button class="btn btn-block" data-go="account">Create my account and get 200 points <svg class="ar" width="20" height="20"><use href="#i-arrow"/></svg></button>`;
+  const alt=(go,icon,t,d)=>`<button class="next-alt" data-go="${go}"><span class="ic">${ico(icon,18)}</span><span class="txt"><span class="t">${t}</span><span class="d">${d}</span></span>${ico('chev',18)}</button>`;
+  return `
+  ${stages(2,.4)}
+  <h2 class="q">What would you like to do next?</h2>
+  <p class="sub-q">Your estimate is saved on this device whichever you choose.</p>
+  <div class="next">
+    <div class="next-primary">${pn==='advisor'?advisor:account}</div>
+    ${alt('emailquote','mail','Email me this estimate',S.emailSent?'We sent your rough estimate already. This sends the tailored one. No call unless you ask.':'Arrives in a few minutes. No call unless you ask.')}
+    ${pn==='advisor'?alt('account','gift','Create an account to save this estimate','Track it over time, compare options, and get 200 reward points for signing up.'):(hardware()?alt('schedule','cal','Talk to an energy advisor','Pick a time for a 20-minute call. You choose when.'):'')}
+    ${alt('learn','book','Learn how it works','Installation, warranties and why Little Palm.')}
+  </div>`;},
+  bind(){$$('[data-go]').forEach(b=>b.onclick=()=>{capture('intent',{schedule:'Chose to book a call',emailquote:'Chose email only',account:'Chose an account',learn:'Still researching'}[b.dataset.go],'R12','After the tailored estimate');go(b.dataset.go);});}
+};
+
+SCR.schedule={code:'N1',name:'Pick a time',grp:'Next steps',stage:[2,.6],
+  note:{dec:'The customer picks the time and the kind of call, so the advisor’s first contact is expected. Booking is a choice now, not the default ending of every path.',fix:['P8'],cap:['Appointment time and type']},
+  render:()=>`
+  ${stages(2,.6)}
+  <h2 class="q">Pick a time to talk to an advisor</h2>
+  <div class="seg" role="group" aria-label="Kind of call"><button data-kind="video" aria-pressed="${S.kind==='video'}">${ico('video',16)} Video call</button><button data-kind="phone" aria-pressed="${S.kind==='phone'}">${ico('phone',16)} Phone call</button></div>
+  <div class="stack"><span class="label">Day</span><div class="days">${days().map(d=>`<button class="chipbtn" data-day="${d.key}" aria-pressed="${S.day===d.key}">${d.dow}<small>${d.dm}</small></button>`).join('')}</div></div>
+  <div class="stack"><span class="label">Time <span class="hint" style="font-weight:400">· your local time</span></span><div class="times">${TIMES.map(t=>`<button class="chipbtn" data-slot="${t}" aria-pressed="${S.slot===t}" ${S.day?'':'disabled style="opacity:.45;cursor:not-allowed"'}>${t}</button>`).join('')}</div></div>
+  <ul class="expect"><li>${ico('user',16)}<span>About 20 minutes with one advisor. ${S.kind==='video'?'They’ll share your roof layout on screen.':'They’ll walk you through your estimate.'}</span></li></ul>
+  ${bar('Continue',{disabled:!(S.day&&S.slot)})}`,
+  bind(){
+    $$('[data-kind]').forEach(b=>b.onclick=()=>{S.kind=b.dataset.kind;render(false);});
+    $$('[data-day]').forEach(b=>b.onclick=()=>{S.day=b.dataset.day;render(false);});
+    $$('[data-slot]').forEach(b=>b.onclick=()=>{if(!S.day)return;S.slot=b.dataset.slot;render(false);});
+    $('#primary').onclick=()=>{capture('appt',(S.kind==='video'?'Video call, ':'Phone call, ')+slotText(),'N1','After choosing to talk');go('contact');};
+  }
+};
+
+SCR.contact={code:'N2',name:'Contact details',grp:'Next steps',stage:[2,.8],
+  note:{dec:'The phone number is asked for here and only here, after the customer has chosen to talk. The reason is tied to the time they picked, consent covers this appointment, and texts are opt-in. Fewer phone numbers, but each one belongs to someone expecting the call.',fix:['P8','P5'],cap:['Name','Mobile number','Consent for this appointment','Text opt-in (optional)']},
+  render:()=>{const ok=S.name.trim()&&S.phone.replace(/\D/g,'').length>=10&&/.+@.+\..+/.test(S.email);return `
+  ${stages(2,.8)}
+  <h2 class="q">Where should your advisor reach you?</h2>
+  <div class="field"><label class="label" for="nm">First name</label><div class="control">${ico('user')}<input id="nm" autocomplete="given-name" value="${esc(S.name)}"></div></div>
+  <div class="field"><label class="label" for="ph">Mobile number</label><div class="control">${ico('phone')}<input id="ph" inputmode="tel" autocomplete="tel" placeholder="(555) 555-0123" value="${esc(S.phone)}"></div>
+    <div class="why">${ico('info',16)}<span>Your advisor ${S.kind==='video'?'texts the video link to':'calls'} this number on ${slotText()||'the time you picked'}. We won’t use it for anything else unless you opt in below.</span></div></div>
+  <div class="field"><label class="label" for="em">Email</label><div class="control">${ico('mail')}<input id="em" type="email" autocomplete="email" value="${esc(S.email)}"></div>
+    ${S.email&&S.emailSent?'<span class="hint">Filled in from when we emailed your estimate.</span>':'<span class="hint">For your confirmation and your advisor’s name.</span>'}</div>
+  <button class="linkbtn" id="fillSample" style="justify-self:start">Fill with sample details</button>
+  <label class="check"><input type="checkbox" id="txt" ${S.textOk?'checked':''}><span>Text me a reminder the day before, and updates on my quote. Optional.</span></label>
+  <p class="hint">By booking, you agree that Little Palm may call or text this number about this appointment. Message and data rates may apply. Reply STOP to opt out.</p>
+  ${bar('Book my call',{disabled:!ok,arrow:false})}`;},
+  bind(){
+    const u=()=>{S.name=$('#nm').value;S.phone=$('#ph').value;S.email=$('#em').value.trim();
+      $('#primary').disabled=!(S.name.trim()&&S.phone.replace(/\D/g,'').length>=10&&/.+@.+\..+/.test(S.email));};
+    ['#nm','#ph','#em'].forEach(s=>$(s).oninput=u);
+    $('#txt').onchange=e=>S.textOk=e.target.checked;
+    $('#fillSample').onclick=()=>{$('#nm').value='Sam';$('#ph').value='(555) 555-0123';if(!$('#em').value)$('#em').value='sam@example.com';u();};
+    $('#primary').onclick=()=>{capture('name',S.name,'N2','After choosing to talk');capture('phone',S.phone+' (appointment only'+(S.textOk?', texts opted in':'')+')','N2','After choosing to talk');capture('email',S.email,'N2','After choosing to talk');go('booked');};
+  }
+};
+
+SCR.booked={code:'N3',name:'Booked',grp:'Next steps',stage:[2,1],
+  note:{dec:'The ending is a clear plan: when, with whom, what to have ready, and how to change it. Compare the as-is ending, where “Maybe later” still led to an unscheduled call.',fix:['P5','P8'],cap:['Nothing new']},
+  render:()=>`
+  ${stages(2,1)}
+  <div class="success-hero"><span class="tick">${ico('check',30)}</span><h2 class="q">You’re booked, ${esc(S.name||'Sam')}</h2><p class="lede">${S.kind==='video'?'Video call':'Phone call'} on ${slotText()||'the time you picked'}.</p></div>
+  <div class="panel"><ul class="expect">
+    <li>${ico('mail',16)}<span><b>Within a few minutes:</b> a confirmation email to ${esc(S.email||'you')} with your advisor’s name and photo.</span></li>
+    <li>${ico('book',16)}<span><b>Before the call:</b> have a recent bill handy${S.billUp?' (you’ve already uploaded one, so you’re set)':''}.</span></li>
+    <li>${ico('cal',16)}<span><b>Need to change it?</b> Reschedule or cancel from the email. No one will chase you.</span></li>
+    <li>${ico('lock',16)}<span>${S.textOk?'We’ll text a reminder the day before.':'We won’t text you. Only your advisor will call, at the time you picked.'}</span></li>
+  </ul></div>
+  <div class="stack"><button class="btn btn-block btn-secondary" data-goto="quote">See my estimate again</button><button class="btn btn-tertiary" data-goto="landing">Start over</button></div>`,
+  bind(){$$('[data-goto]').forEach(b=>b.onclick=()=>b.dataset.goto==='landing'?restart():go(b.dataset.goto));}
+};
+
+SCR.emailquote={code:'N4',name:'Emailed',grp:'Next steps',stage:[2,1],
+  note:{dec:'Email-only leads get exactly what was promised: the estimate and a light nurture sequence, not a dialer. The advisor option stays one tap away for when they’re ready.',fix:['P8'],cap:['Email (if not given yet)']},
+  render:()=>{const need=!/.+@.+\..+/.test(S.email);return need?`
+  ${stages(2,.8)}
+  <h2 class="q">Where should we send it?</h2>
+  <div class="field"><label class="label" for="em2">Email</label><div class="control">${ico('mail')}<input id="em2" type="email" placeholder="you@example.com" autocomplete="email"></div>
+  <button class="linkbtn" id="tryEm2" style="justify-self:start">Use a sample address</button></div>
+  ${banner('trust','lock','<b>This won’t trigger a sales call.</b> We’ll send your estimate and one reminder in a week. Unsubscribe any time.')}
+  ${bar('Send my estimate',{disabled:true,arrow:false})}`:`
+  ${stages(2,1)}
+  <div class="success-hero"><span class="tick">${ico('mail',28)}</span><h2 class="q">Your estimate is on its way</h2><p class="lede">Sent to ${esc(S.email)}.</p></div>
+  <div class="panel"><ul class="expect">
+    <li>${ico('lock',16)}<span><b>No one will call you.</b> We don’t have your number, and we won’t ask for it unless you book a time.</span></li>
+    <li>${ico('mail',16)}<span><b>One reminder in a week,</b> with anything that’s changed, like new rebates in your area. Unsubscribe any time.</span></li>
+    <li>${ico('cal',16)}<span><b>Ready to talk?</b> The email has a link to pick a time with an advisor.</span></li>
+  </ul></div>
+  <div class="stack">${hardware()?'<button class="btn btn-block btn-secondary" data-goto="schedule">Actually, let’s pick a time now</button>':''}<button class="btn btn-tertiary" data-goto="landing">Start over</button></div>`;},
+  bind(){
+    const i=$('#em2');
+    if(i){const u=()=>{$('#primary').disabled=!/.+@.+\..+/.test(i.value);};i.oninput=u;i.focus();
+      $('#tryEm2').onclick=()=>{i.value='sam@example.com';u();};
+      $('#primary').onclick=()=>{S.email=i.value.trim();S.emailSent=true;capture('email',S.email,'N4','After the tailored estimate, by choice');render(false);};}
+    $$('[data-goto]').forEach(b=>b.onclick=()=>b.dataset.goto==='landing'?restart():go(b.dataset.goto));
+  }
+};
+
+SCR.account={code:'N5',name:'Create an account',grp:'Next steps',stage:[2,.8],
+  note:{dec:'The call to action says what the account is for (“Create an account to…”), and signing up earns 200 reward points straight away. A sign-in link replaces the password, and there’s no verification step blocking anything: the estimate stays open while the customer confirms later. Compare D13, where verification is required and the purpose is never explained.',fix:['P7','P5'],cap:['Email']},
+  render:()=>`
+  ${stages(2,.8)}
+  <h2 class="q">Create an account to keep your estimate and earn rewards</h2>
+  <p class="sub-q">It’s free, and you get 200 reward points just for signing up.</p>
+  <ul class="benefits">
+    <li><span class="ic">${ico('chart',18)}</span><span><b>Your estimate, kept up to date</b><span>Come back any time; it updates when rates or rebates change.</span></span></li>
+    <li><span class="ic">${ico('leaf',18)}</span><span><b>A saving plan for your home</b><span>Changes ranked by how much they save, from your own bill.</span></span></li>
+    <li><span class="ic">${ico('gift',18)}</span><span><b>200 reward points for signing up</b><span>Then more for each weekly goal. Spend them on gift cards and smart-home gear.</span></span></li>
+  </ul>
+  <div class="field"><label class="label" for="em3">Email</label><div class="control">${ico('mail')}<input id="em3" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(S.email)}"></div>
+    ${S.email?'<span class="hint">Filled in from earlier. Change it if you like.</span>':'<button class="linkbtn" id="tryEm3" style="justify-self:start">Use a sample address</button>'}</div>
+  ${banner('trust','lock','<b>No password, no calls.</b> We’ll email a sign-in link. You can keep using everything here while you wait.')}
+  ${bar('Create my account and get 200 points',{disabled:!/.+@.+\..+/.test(S.email),arrow:false})}`,
+  bind(){
+    const i=$('#em3');const u=()=>{S.email=i.value.trim();$('#primary').disabled=!/.+@.+\..+/.test(S.email);};i.oninput=u;
+    const t=$('#tryEm3');if(t)t.onclick=()=>{i.value='sam@example.com';u();};
+    $('#primary').onclick=()=>{S.account=true;capture('email',S.email,'N5','After the estimate, for an account');capture('account','Account created (sign-in link pending)','N5','After the estimate');go('accountDone');};
+  }
+};
+SCR.accountDone={code:'N6',name:'Account ready',grp:'Next steps',stage:[2,1],
+  note:{dec:'The customer lands straight in something useful: their saved estimate, a first goal and their points. Confirming the email happens in the background, not as a gate.',fix:['P7'],cap:['Nothing new']},
+  render:()=>`
+  ${stages(2,1)}
+  <div class="success-hero"><span class="tick">${ico('check',30)}</span><h2 class="q">Your account is ready</h2><p class="lede">You’ve earned <b>200 reward points</b> for signing up. We’ve sent a sign-in link to ${esc(S.email)} for next time; no need to open it now.</p></div>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b>Your first goal</b><span class="pill">${ico('star',14)}+50 points</span></div>
+    <p class="note">Shift your dishwasher and laundry to after 9 PM this week. On a time-of-use plan like yours, that saves about $8 a month.</p>
+    <button class="btn btn-sm btn-secondary" style="justify-self:start" id="goal">Start this goal</button>
+  </div>
+  <div class="stack">
+    <button class="btn btn-block btn-secondary" data-goto="${hardware()&&S.own!=='rent'?'quote':'renter'}">See my estimate</button>
+    ${hardware()&&S.own!=='rent'?'<button class="next-alt" data-goto="schedule"><span class="ic">'+ico('cal',18)+'</span><span class="txt"><span class="t">Talk to an energy advisor</span><span class="d">Pick a time whenever you’re ready.</span></span>'+ico('chev',18)+'</button>':''}
+    <button class="btn btn-tertiary" data-goto="landing">Start over</button>
+  </div>`,
+  bind(){$('#goal').onclick=()=>toast('Goal started. We’ll check in on Sunday.');$$('[data-goto]').forEach(b=>b.onclick=()=>b.dataset.goto==='landing'?restart():go(b.dataset.goto));}
+};
+
+SCR.learn={code:'N7',name:'Learn how it works',grp:'Next steps',stage:[2,.6],
+  note:{dec:'For people who aren’t ready to act yet. It answers the questions that block a booking (cost, disruption, commitment) instead of pushing for one.',fix:['P7'],cap:['Nothing new']},
+  render:()=>`
+  ${stages(2,.6)}
+  <h2 class="q">How it works</h2>
+  <ol class="steps-how">
+    <li><span><b>A 20-minute call</b><span>An advisor checks your roof and electrical panel with you and sends a firm, fixed price.</span></span></li>
+    <li><span><b>Design and permits</b><span>We handle the paperwork with your town and utility. Usually 3 to 6 weeks.</span></span></li>
+    <li><span><b>Installation</b><span>Usually one or two days. You don’t need to be home the whole time.</span></span></li>
+    <li><span><b>Switch on and track</b><span>Watch your savings in the app. Monitoring and repairs are covered.</span></span></li>
+  </ol>
+  <details class="how"><summary>${ico('chev',16)}Is there really $0 upfront?</summary><p class="note" style="margin-top:8px">With the $0 down plan you pay a fixed monthly amount instead of buying the system. Your estimate shows both, so you can compare.</p></details>
+  <details class="how"><summary>${ico('chev',16)}What if I move?</summary><p class="note" style="margin-top:8px">The plan can transfer to the new owner, or you can pay it off. Your advisor can explain the options.</p></details>
+  ${bar('Back to my options',{arrow:false})}`,
+  bind(){$('#primary').onclick=()=>back();}
+};
+
+/* =========================================================
+   Navigation
+   ========================================================= */
+const PATH_A=['landing','fork','zip','bill','own','estimate','address','facts','usage','quote','next'];
+const PATH_B=['landing','fork','zip','bill','own','q1','q2','q3','rec','estimate','address','facts','usage','quote','next'];
+function go(id,{replace=false}={}){
+  if(!replace&&!SCR[S.screen].noHistory)S.history.push(S.screen);
+  S.screen=id;S.visited.add(id);S.emailOpen=false;render();
+  track(`screen-${SCR[id].code}-${id}`,`Screen: ${SCR[id].name}`);
+}
+function back(){if(!S.history.length)return;S.screen=S.history.pop();S.emailOpen=false;render();}
+function restart(){S=fresh();render();}
+function jump(id,preset){
+  // Fill in plausible answers for anything skipped, so every screen renders
+  if(preset)preset();
+  if(!S.captured.length)capture('bill','$'+S.bill+' / month','R1','Before any payoff, anonymous');
+  const quiz=['q1','q2','q3','rec'].includes(id);
+  if(quiz)S.path='B';
+  const after=x=>{const p=S.path==='B'?PATH_B:PATH_A;return p.indexOf(id)>p.indexOf(x)||!p.includes(id);};
+  if(id!=='landing'&&id!=='fork'){
+    if(!S.products.length&&!quiz)S.products=['solar','battery'];
+    if(!S.zip&&after('zip')){S.zip='02139';capture('zip','02139','R3','Before any payoff, anonymous');}
+    if(!S.own&&after('own')){S.own=id==='renter'?'rent':'own';capture('own',S.own==='rent'?'Rents':'Owns','R5','Before any payoff, anonymous');}
+  }
+  if(id==='renter'){S.own='rent';S.products=['efficiency'];}
+  if(quiz&&id!=='q1'){S.heat=S.heat||'gas';if(id!=='q2')S.outage=S.outage||'few';if(id==='rec')S.priority=S.priority||'bill';}
+  if(['facts','usage','quote','next','schedule','contact','booked','emailquote','account','accountDone','learn'].includes(id)){
+    if(!S.emailSent&&hardware()){S.email=S.email||'sam@example.com';S.emailSent=true;capture('email',S.email,'R6','After the rough estimate, required to customize');}
+    if(!S.address){S.address='42 Linden Street, ZIP '+S.zip;capture('address',S.address,'R7','After the rough estimate');}
+    initFacts();
+  }
+  if(id==='address'&&hardware()&&!S.emailSent){S.email=S.email||'sam@example.com';S.emailSent=true;capture('email',S.email,'R6','After the rough estimate, required to customize');}
+  if(id==='contact'||id==='booked'){S.day=S.day||days()[1].key;S.slot=S.slot||'10:30 AM';}
+  if(id==='booked'){S.name=S.name||'Sam';S.phone=S.phone||'(555) 555-0123';S.email=S.email||'sam@example.com';}
+  if(id==='accountDone'){S.email=S.email||'sam@example.com';S.account=true;}
+  const p=S.path==='B'?PATH_B:PATH_A;
+  const idx=p.indexOf(id);
+  const extra={renter:['landing','fork','zip','bill','own'],schedule:p.concat(),contact:p.concat(['schedule']),booked:[],emailquote:p.concat(),account:p.concat(),accountDone:[],learn:p.concat()};
+  S.history=idx>=0?p.slice(0,idx):(extra[id]||[]);
+  S.screen=id;S.visited.add(id);S.emailOpen=false;render();
+}
+const SCENARIOS=[
+  {t:'Knows what they want',d:'Owner picks solar and a battery',run:()=>{restart();jump('fork',()=>{S.products=['solar','battery'];});}},
+  {t:'Not sure what fits',d:'Owner takes the three-question quiz',run:()=>{restart();jump('q1',()=>{S.path='B';});}},
+  {t:'Renter',d:'Gets efficiency options and an account',run:()=>{restart();jump('own',()=>{S.products=['solar'];});toast('Choose “I rent it” to see the renter route');}},
+  {t:'Ready to book',d:'Jumps to next steps with everything filled in',run:()=>{restart();jump('next');}}
+];
+
+/* =========================================================
+   Render
+   ========================================================= */
+function render(scrollTop=true){
+  const sc=SCR[S.screen];
+  $('#screen').innerHTML=`<div class="screen">${sc.render()}</div>`;
+  $$('#screen [data-back]').forEach(b=>b.onclick=back);
+  sc.bind&&sc.bind();
+  $('#headRight').innerHTML=sc.stage?`${ico('lock',14)} Private until you choose to share`:'';
+  $('#headRight').style.display='flex';$('#headRight').style.gap='6px';$('#headRight').style.alignItems='center';
+  if(scrollTop){$('#app').scrollTop=0;window.scrollTo(0,0);}
+  renderNotes();
+}
+function renderNotes(){
+  const sc=SCR[S.screen],n=sc.note;
+  const groups=['Start','Estimate','Customize','Next steps'];
+  const ladder=S.captured.length?`<ul class="ladder">${S.captured.map(c=>`<li><code>${c.code}</code><span><b>${esc(c.k==='bill'?'Bill':c.k==='zip'?'ZIP':c.k==='own'?'Ownership':c.k==='interest'?'Interest':c.k==='heat'?'Heating':c.k==='outage'?'Outages':c.k==='priority'?'Priority':c.k==='email'?'Email':c.k==='address'?'Address':c.k==='facts'?'Home details':c.k==='billfile'?'Bill file':c.k==='intent'?'Intent':c.k==='appt'?'Appointment':c.k==='name'?'Name':c.k==='phone'?'Phone':c.k==='account'?'Account':c.k)}:</b> ${esc(c.v)}<span class="g">${esc(c.gate)}</span></span></li>`).join('')}</ul>`:'<p class="none">Nothing yet</p>';
+  $('#notes').innerHTML=`
+  <div>
+    <div class="eyebrow">Screen ${sc.code} · ${sc.grp}</div>
+    <h2>${sc.name}</h2>
+  </div>
+  <div><h3>Design decision</h3><p class="dec">${n.dec}</p></div>
+  <div><h3>Pain points it addresses</h3>${n.fix.length?`<div class="fx">${n.fix.map(p=>`<span title="${PAIN[p]}">${PAIN[p]}</span>`).join('')}</div>`:'<p class="none">Supporting screen</p>'}</div>
+  <div><h3>Asks the customer for</h3><div class="caps">${n.cap.map(c=>`<span>${c}</span>`).join('')}</div></div>
+  <div><h3>Try a scenario</h3><div class="scen">${SCENARIOS.map((s,i)=>`<button data-scen="${i}">${s.t}<small>${s.d}</small></button>`).join('')}</div></div>
+  <div><h3>What the business knows so far</h3>${ladder}</div>
+  <div><h3>All screens</h3><div class="map">${groups.map(g=>`<div class="grp"><span class="gl">${g}</span>${Object.entries(SCR).filter(([k,v])=>v.grp===g).map(([k,v])=>`<button data-jump="${k}" class="${k===S.screen?'cur':''} ${S.visited.has(k)?'visited':''}"><code>${v.code}</code>${v.name}</button>`).join('')}</div>`).join('')}</div></div>`;
+  $$('[data-scen]').forEach(b=>b.onclick=()=>SCENARIOS[+b.dataset.scen].run());
+  $$('[data-jump]').forEach(b=>b.onclick=()=>jump(b.dataset.jump));
+}
+
+/* =========================================================
+   Analytics (GoatCounter). Set the site code to switch it on.
+   Only runs when the page is served over http(s), never from a local file.
+   ========================================================= */
+const GOATCOUNTER_CODE='littlepalm'; // dashboard: https://littlepalm.goatcounter.com
+if(GOATCOUNTER_CODE&&location.protocol.startsWith('http')){
+  const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';
+  g.setAttribute('data-goatcounter',`https://${GOATCOUNTER_CODE}.goatcounter.com/count`);document.head.appendChild(g);
+}
+function track(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path,title:title||path,event:true});}catch(e){}}
+const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+document.addEventListener('click',e=>{
+  if(e.target.matches('input'))return; // a label click also fires one on its input
+  const b=e.target.closest('button,a,label.choice');if(!b)return;
+  const where=b.closest('aside')?'notes':b.closest('.pbar')?'bar':S.screen;
+  const label=(b.querySelector('.t')||b).textContent.trim();
+  track(`click-${where}-${slug(label)}`,`Click: ${label} (${where})`);
+},true);
+if(location.protocol!=='file:'){const a=$('#asIsLink');if(a)a.remove();}
+
+$('#notesBtn').onclick=e=>{const w=$('#wrap');w.classList.toggle('nonotes');e.currentTarget.setAttribute('aria-pressed',!w.classList.contains('nonotes'));};
+$('#restartBtn').onclick=restart;
+render();
+</script>
+</body>
+</html>
