@@ -581,16 +581,17 @@ function primaryNext(){return hardware()&&S.own!=='rent'?'advisor':'account';}
 const SCR={};
 
 SCR.landing={code:'R1',name:'Landing',grp:'Start',
-  note:{dec:'Leads with the payoff and says what it costs the customer: about two minutes and no phone number. The bill slider from today’s homepage stays, but its value is now carried into the estimate instead of being asked for again later.',fix:['P4','P9'],cap:['Monthly bill (anonymous)']},
+  note:{dec:'Leads with the payoff and says what it costs the customer: about two minutes and no phone number. The bill slider from today’s homepage stays, and it’s the only time the bill is asked for: the value goes straight into the estimate. Today the bill is asked for up to three times.',fix:['P4','P9'],cap:['Monthly bill (asked once, anonymous)']},
   render:()=>`
   <div class="eyebrow">Solar · heat pumps · batteries · using less</div>
   <h1 class="hero-h">Let’s cut your energy bill</h1>
   <p class="lede">See what could work for your home and what it would cost, upfront and monthly. It takes about two minutes, and you won’t need to give us a phone number.</p>
   <div class="panel">
-    <div class="slider"><label class="label" for="bill">What was your last energy bill?</label>
+    <div class="slider"><label class="label" for="bill">About how much is your monthly energy bill?</label>
       <div class="readout num" id="billOut">$${S.bill}</div>
       <input type="range" id="bill" min="20" max="600" step="5" value="${S.bill}">
-      <div class="ends hint num"><span>$20</span><span>$600+</span></div></div>
+      <div class="ends hint num"><span>$20</span><span>$600+</span></div>
+      <div class="hint">A rough guess is fine. We’ll use it for your estimate, so we won’t ask again. You can upload a bill later for a sharper number.</div></div>
     <button class="btn btn-block" id="primary">Show me how to cut it <svg class="ar" width="20" height="20"><use href="#i-arrow"/></svg></button>
   </div>
   <div class="props">
@@ -641,29 +642,12 @@ SCR.zip={code:'R3',name:'ZIP code',grp:'Estimate',stage:[0,.3],
     const u=()=>{S.zip=i.value.replace(/\D/g,'').slice(0,5);i.value=S.zip;const ok=S.zip.length===5;$('#zipField').classList.toggle('is-ok',ok);$('#primary').disabled=!ok;if(ok)$('#zipMsg').innerHTML=zipOk();};
     i.oninput=u;i.focus();
     const t=$('#tryZip');if(t)t.onclick=()=>{i.value='02139';u();};
-    $('#primary').onclick=()=>{capture('zip',S.zip,'R3','Before any payoff, anonymous');go('bill');};
+    $('#primary').onclick=()=>{capture('zip',S.zip,'R3','Before any payoff, anonymous');go('own');};
   }
 };
 function zipOk(){const r=region();return `<div class="msg">${ico('check',16)}<span>We serve your area. Electricity in ${r[0]} costs about ${Math.round(r[1]*100)}¢ per kWh (placeholder rate).</span></div>`;}
 
-SCR.bill={code:'R4',name:'Monthly bill',grp:'Estimate',stage:[0,.5],
-  note:{dec:'The bill from the homepage is already filled in. The customer confirms it rather than typing it again, which today happens up to three times.',fix:['P9'],cap:['Monthly bill (confirmed)']},
-  render:()=>`
-  ${stages(0,.5)}
-  ${S.path==='B'?QUIZ_BANNER():''}
-  <h2 class="q">About how much is your monthly energy bill?</h2>
-  <div class="slider">
-    <label class="label" for="bill">Average monthly bill</label>
-    <div class="readout num" id="billOut">$${S.bill}</div>
-    <input type="range" id="bill" min="20" max="600" step="5" value="${S.bill}">
-    <div class="ends hint num"><span>$20</span><span>$600+</span></div>
-    <div class="hint">${S.captured.some(c=>c.code==='R1')?'We carried this over from the first page. Adjust it if your bill changes a lot by season.':'A rough guess is fine.'} You can upload a bill later for a sharper estimate.</div>
-  </div>
-  ${bar('Continue')}`,
-  bind(){sliderBind();$('#primary').onclick=()=>{capture('bill','$'+S.bill+' / month','R4','Before any payoff, anonymous');go('own');};}
-};
-
-SCR.own={code:'R5',name:'Own or rent',grp:'Estimate',stage:[0,.7],
+SCR.own={code:'R4',name:'Own or rent',grp:'Estimate',stage:[0,.7],
   note:{dec:'The question that decides eligibility comes early, and kindly. Renters aren’t turned away: they go to options they can actually use. “Something else” covers condos and shared ownership, so nobody has to pick a wrong answer.',fix:['P3'],cap:['Home ownership']},
   render:()=>`
   ${stages(0,.7)}
@@ -678,14 +662,14 @@ SCR.own={code:'R5',name:'Own or rent',grp:'Estimate',stage:[0,.7],
   bind(){
     $$('input[name=own]').forEach(i=>i.onchange=()=>{S.own=i.value;$('#primary').disabled=false;$('#primary').firstChild.textContent=S.own==='rent'?'See my options ':(S.path==='B'?'Continue ':'See my estimate ');});
     $('#primary').onclick=()=>{
-      capture('own',{own:'Owns',rent:'Rents',other:'Shared ownership'}[S.own],'R5','Before any payoff, anonymous');
+      capture('own',{own:'Owns',rent:'Rents',other:'Shared ownership'}[S.own],'R4','Before any payoff, anonymous');
       if(S.own==='rent'){S.products=['efficiency'];go('renter');}
       else go(S.path==='B'?'q1':'estimate');
     };
   }
 };
 
-SCR.renter={code:'R5r',name:'Renter options',grp:'Estimate',stage:[0,1],
+SCR.renter={code:'R4r',name:'Renter options',grp:'Estimate',stage:[0,1],
   note:{dec:'Instead of a dead end, renters get an estimate for what they can do, a free account whose benefits are named, and a way to bring their landlord in. It’s the same estimate card, so the experience stays consistent.',fix:['P3','P7'],cap:['Nothing new']},
   render:()=>`
   ${stages(0,1,'Here’s what you can do as a renter. Nothing has been sent to anyone.')}
@@ -765,7 +749,7 @@ SCR.rec={code:'Q4',name:'Recommendation',grp:'Estimate',stage:[0,.95],quiz:true,
   }
 };
 
-SCR.estimate={code:'R6',name:'Rough estimate',grp:'Estimate',stage:[0,1],
+SCR.estimate={code:'R5',name:'Rough estimate',grp:'Estimate',stage:[0,1],
   note:{dec:'The first payoff comes before any contact detail: one combined range for everything selected, the upfront and monthly cost for both ways to pay, and every input listed. To go on and customize, the customer gives an email address and the estimate is sent to it automatically, with what they picked (or what we recommended) and the ranges. The ask comes straight after the payoff, says exactly what it triggers, and promises no sales call.',fix:['P4','P7','P5'],cap:['Email (required to customize; the estimate is sent to it)']},
   render:()=>`
   ${stages(0,1)}
@@ -806,10 +790,10 @@ function bindGate(){
   const u=()=>{S.email=i.value.trim();btn.disabled=!/.+@.+\..+/.test(S.email);};
   i.oninput=u;
   $('#tryEmail').onclick=()=>{i.value='sam@example.com';u();};
-  btn.onclick=()=>{S.emailSent=true;capture('email',S.email,'R6','After the rough estimate, required to customize');toast('Estimate sent to '+S.email+' (prototype: nothing was actually sent)');go('address');};
+  btn.onclick=()=>{S.emailSent=true;capture('email',S.email,'R5','After the rough estimate, required to customize');toast('Estimate sent to '+S.email+' (prototype: nothing was actually sent)');go('address');};
 }
 
-SCR.address={code:'R7',name:'Address',grp:'Customize',stage:[1,.2],
+SCR.address={code:'R6',name:'Address',grp:'Customize',stage:[1,.2],
   note:{dec:'The address is asked for only after the customer has seen a number, and the reason sits next to the field: we use it to fill things in for them, not to quiz them.',fix:['P4','P5'],cap:['Street address']},
   render:()=>`
   ${stages(1,.2)}
@@ -826,11 +810,11 @@ SCR.address={code:'R7',name:'Address',grp:'Customize',stage:[1,.2],
     const i=$('#addr');const u=()=>{S.address=i.value;$('#primary').disabled=S.address.trim().length<6;};
     i.oninput=u;i.focus();
     $('#tryAddr').onclick=()=>{i.value='42 Linden Street, ZIP '+(S.zip||'02139');u();};
-    $('#primary').onclick=()=>{capture('address',S.address,'R7','After the rough estimate');initFacts();go('lookup');};
+    $('#primary').onclick=()=>{capture('address',S.address,'R6','After the rough estimate');initFacts();go('lookup');};
   }
 };
 
-SCR.lookup={code:'R8',name:'Looking up your home',grp:'Customize',stage:[1,.35],noHistory:true,
+SCR.lookup={code:'R7',name:'Looking up your home',grp:'Customize',stage:[1,.35],noHistory:true,
   note:{dec:'Keeps the as-is flow’s strongest moment, the sense that “they know my house”, but keeps it short and leads straight into checking the details.',fix:[],cap:['Nothing new']},
   render:()=>`
   ${stages(1,.35)}
@@ -847,7 +831,7 @@ SCR.lookup={code:'R8',name:'Looking up your home',grp:'Customize',stage:[1,.35],
   }
 };
 
-SCR.facts={code:'R9',name:'Check your home’s details',grp:'Customize',stage:[1,.55],
+SCR.facts={code:'R8',name:'Check your home’s details',grp:'Customize',stage:[1,.55],
   note:{dec:'Property data is pre-filled with its source and can be corrected in one tap. The estimate updates as the customer edits, so corrections visibly matter. Data we don’t have is asked for openly instead of guessed. Answers from the quiz show up as “You told us”.',fix:['P6','P9','P5'],cap:['Confirmed home details']},
   render:()=>`
   ${stages(1,.55)}
@@ -864,11 +848,11 @@ SCR.facts={code:'R9',name:'Check your home’s details',grp:'Customize',stage:[1
           S.facts[k]={v:sel.value,st:'confirmed'};
           row.outerHTML=factRow(FACTS.find(f=>f.k===k));SCR.facts.bind();
           const l=$('#live');$('#liveV').textContent=rng(compute('tailored').save)+' / yr';l.classList.remove('pulse');void l.offsetWidth;l.classList.add('pulse');
-          capture('facts',Object.values(S.facts).filter(x=>x.st==='confirmed').length+' details corrected or confirmed','R9','After the rough estimate');
+          capture('facts',Object.values(S.facts).filter(x=>x.st==='confirmed').length+' details corrected or confirmed','R8','After the rough estimate');
         }else{row.classList.add('editing');row.classList.remove('confirmed','missing');sel.hidden=false;if(!sel.value)sel.selectedIndex=0;btn.innerHTML=ico('check',16)+'Save';sel.focus();}
       };
     });
-    $('#primary').onclick=()=>{capture('facts',FACTS.filter(f=>f.show()).length+' home details checked','R9','After the rough estimate');go('usage');};
+    $('#primary').onclick=()=>{capture('facts',FACTS.filter(f=>f.show()).length+' home details checked','R8','After the rough estimate');go('usage');};
   }
 };
 function factRow(f){
@@ -881,7 +865,7 @@ function factRow(f){
   </div>`;
 }
 
-SCR.usage={code:'R10',name:'Bill upload (optional)',grp:'Customize',stage:[1,.8],
+SCR.usage={code:'R9',name:'Bill upload (optional)',grp:'Customize',stage:[1,.8],
   note:{dec:'The bill upload is framed as an optional way to sharpen the number, with a skip that’s just as visible. Today it arrives as extra homework after the contact form.',fix:['P4'],cap:['Bill file (optional)']},
   render:()=>`
   ${stages(1,.8)}
@@ -891,12 +875,12 @@ SCR.usage={code:'R10',name:'Bill upload (optional)',grp:'Customize',stage:[1,.8]
   <div class="why">${ico('lock',16)}<span>We read your usage and rate from it, then attach it to your estimate. It isn’t shared outside Little Palm.</span></div>
   <div class="action-bar"><button class="btn btn-back" data-back>${ico('back')} Back</button><button class="btn ${S.billUp?'':'btn-secondary'}" id="primary">${S.billUp?'See my tailored estimate':'Skip for now'} <svg class="ar" width="20" height="20"><use href="#i-arrow"/></svg></button></div>`,
   bind(){
-    const d=$('#drop');if(d)d.onclick=()=>{S.billUp=true;capture('billfile','october-bill.pdf','R10','After the rough estimate, optional');render(false);};
+    const d=$('#drop');if(d)d.onclick=()=>{S.billUp=true;capture('billfile','october-bill.pdf','R9','After the rough estimate, optional');render(false);};
     $('#primary').onclick=()=>go('quote');
   }
 };
 
-SCR.quote={code:'R11',name:'Tailored estimate',grp:'Customize',stage:[1,1],
+SCR.quote={code:'R10',name:'Tailored estimate',grp:'Customize',stage:[1,1],
   note:{dec:'The tailored estimate still shows the upfront and monthly cost, and spells out the system behind it. It says exactly what’s left before a firm quote (a roof and electrical check), so booking an advisor has a clear purpose.',fix:['P7','P5'],cap:['Nothing new']},
   render:()=>{const e=compute('tailored');const s=e.items.find(i=>i.p==='solar');return `
   ${stages(1,1)}
@@ -910,7 +894,7 @@ SCR.quote={code:'R11',name:'Tailored estimate',grp:'Customize',stage:[1,1],
   bind(){bindPay();$('#primary').onclick=()=>go('next');}
 };
 
-SCR.next={code:'R12',name:'Next steps',grp:'Next steps',stage:[2,.4],
+SCR.next={code:'R11',name:'Next steps',grp:'Next steps',stage:[2,.4],
   note:{dec:'One primary action, chosen from what the customer has done, with the other options visible alongside it. Each says what will happen, who will get in touch and when. The option they pick tells sales how warm the lead is.',fix:['P8','P5'],cap:['Intent (which option they pick)']},
   render:()=>{const pn=primaryNext();
   const advisor=`<span class="badge">Recommended for you</span><h4>Talk to an energy advisor</h4><p class="note">A 20-minute call to check your roof and electrical panel and turn this into a firm quote.</p>
@@ -930,7 +914,7 @@ SCR.next={code:'R12',name:'Next steps',grp:'Next steps',stage:[2,.4],
     ${pn==='advisor'?alt('account','gift','Create an account to save this estimate','Track it over time, compare options, and get 200 reward points for signing up.'):(hardware()?alt('schedule','cal','Talk to an energy advisor','Pick a time for a 20-minute call. You choose when.'):'')}
     ${alt('learn','book','Learn how it works','Installation, warranties and why Little Palm.')}
   </div>`;},
-  bind(){$$('[data-go]').forEach(b=>b.onclick=()=>{capture('intent',{schedule:'Chose to book a call',emailquote:'Chose email only',account:'Chose an account',learn:'Still researching'}[b.dataset.go],'R12','After the tailored estimate');go(b.dataset.go);});}
+  bind(){$$('[data-go]').forEach(b=>b.onclick=()=>{capture('intent',{schedule:'Chose to book a call',emailquote:'Chose email only',account:'Chose an account',learn:'Still researching'}[b.dataset.go],'R11','After the tailored estimate');go(b.dataset.go);});}
 };
 
 SCR.schedule={code:'N1',name:'Pick a time',grp:'Next steps',stage:[2,.6],
@@ -1075,8 +1059,8 @@ SCR.learn={code:'N7',name:'Learn how it works',grp:'Next steps',stage:[2,.6],
 /* =========================================================
    Navigation
    ========================================================= */
-const PATH_A=['landing','fork','zip','bill','own','estimate','address','facts','usage','quote','next'];
-const PATH_B=['landing','fork','zip','bill','own','q1','q2','q3','rec','estimate','address','facts','usage','quote','next'];
+const PATH_A=['landing','fork','zip','own','estimate','address','facts','usage','quote','next'];
+const PATH_B=['landing','fork','zip','own','q1','q2','q3','rec','estimate','address','facts','usage','quote','next'];
 function go(id,{replace=false}={}){
   if(!replace&&!SCR[S.screen].noHistory)S.history.push(S.screen);
   S.screen=id;S.visited.add(id);S.emailOpen=false;render();
@@ -1094,22 +1078,22 @@ function jump(id,preset){
   if(id!=='landing'&&id!=='fork'){
     if(!S.products.length&&!quiz)S.products=['solar','battery'];
     if(!S.zip&&after('zip')){S.zip='02139';capture('zip','02139','R3','Before any payoff, anonymous');}
-    if(!S.own&&after('own')){S.own=id==='renter'?'rent':'own';capture('own',S.own==='rent'?'Rents':'Owns','R5','Before any payoff, anonymous');}
+    if(!S.own&&after('own')){S.own=id==='renter'?'rent':'own';capture('own',S.own==='rent'?'Rents':'Owns','R4','Before any payoff, anonymous');}
   }
   if(id==='renter'){S.own='rent';S.products=['efficiency'];}
   if(quiz&&id!=='q1'){S.heat=S.heat||'gas';if(id!=='q2')S.outage=S.outage||'few';if(id==='rec')S.priority=S.priority||'bill';}
   if(['facts','usage','quote','next','schedule','contact','booked','emailquote','account','accountDone','learn'].includes(id)){
-    if(!S.emailSent&&hardware()){S.email=S.email||'sam@example.com';S.emailSent=true;capture('email',S.email,'R6','After the rough estimate, required to customize');}
-    if(!S.address){S.address='42 Linden Street, ZIP '+S.zip;capture('address',S.address,'R7','After the rough estimate');}
+    if(!S.emailSent&&hardware()){S.email=S.email||'sam@example.com';S.emailSent=true;capture('email',S.email,'R5','After the rough estimate, required to customize');}
+    if(!S.address){S.address='42 Linden Street, ZIP '+S.zip;capture('address',S.address,'R6','After the rough estimate');}
     initFacts();
   }
-  if(id==='address'&&hardware()&&!S.emailSent){S.email=S.email||'sam@example.com';S.emailSent=true;capture('email',S.email,'R6','After the rough estimate, required to customize');}
+  if(id==='address'&&hardware()&&!S.emailSent){S.email=S.email||'sam@example.com';S.emailSent=true;capture('email',S.email,'R5','After the rough estimate, required to customize');}
   if(id==='contact'||id==='booked'){S.day=S.day||days()[1].key;S.slot=S.slot||'10:30 AM';}
   if(id==='booked'){S.name=S.name||'Sam';S.phone=S.phone||'(555) 555-0123';S.email=S.email||'sam@example.com';}
   if(id==='accountDone'){S.email=S.email||'sam@example.com';S.account=true;}
   const p=S.path==='B'?PATH_B:PATH_A;
   const idx=p.indexOf(id);
-  const extra={renter:['landing','fork','zip','bill','own'],schedule:p.concat(),contact:p.concat(['schedule']),booked:[],emailquote:p.concat(),account:p.concat(),accountDone:[],learn:p.concat()};
+  const extra={renter:['landing','fork','zip','own'],schedule:p.concat(),contact:p.concat(['schedule']),booked:[],emailquote:p.concat(),account:p.concat(),accountDone:[],learn:p.concat()};
   S.history=idx>=0?p.slice(0,idx):(extra[id]||[]);
   S.screen=id;S.visited.add(id);S.emailOpen=false;render();
 }
